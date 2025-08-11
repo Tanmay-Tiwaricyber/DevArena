@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevArena — Contest</title>
+  <meta name="color-scheme" content="dark" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f162e; --card:#111a33; --text:#e6f0ff; --muted:#8ea1c7;
+      --primary:#0ea5e9; --accent:#7c3aed; --border:#1d2b53; --success:#10b981; --danger:#ef4444;
+      --glow:0 0 28px rgba(14,165,233,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+    a{color:#cfe3ff;text-decoration:none}
+
+    .nav{
+      display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+      border-bottom:1px solid var(--border);background:rgba(10,15,30,.6);backdrop-filter:blur(6px)
+    }
+    .brand{font-weight:700;letter-spacing:.4px;color:var(--primary);text-shadow:var(--glow)}
+    .nav-links{display:flex;gap:12px;align-items:center}
+    .nav-links a{padding:6px 10px;border:1px solid transparent;border-radius:8px;color:#cfe3ff}
+    .nav-links a:hover{border-color:#223056;background:#0d1632}
+    .user-chip{display:flex;gap:8px;align-items:center;background:#0e152b;border:1px solid #223056;padding:6px 10px;border-radius:999px}
+    .avatar{width:26px;height:26px;border-radius:999px;object-fit:cover;background:#0c1430}
+
+    .container{max-width:1200px;margin:18px auto;padding:0 16px}
+    .header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .title{margin:0;font-size: clamp(22px, 3.6vw, 32px)}
+    .muted{color:var(--muted)}
+    .badge{border:1px solid #2a3869;border-radius:999px;padding:4px 8px;background:linear-gradient(90deg, rgba(14,165,233,.08), rgba(124,58,237,.08));font-size:12px}
+    .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:4px 8px;border:1px solid #2a3869;background:#0d142c}
+    .pill.upcoming{color:#fde68a;border-color:rgba(234,179,8,.5)}
+    .pill.ongoing{color:#bbf7d0;border-color:rgba(34,197,94,.5)}
+    .pill.ended{color:#fecaca;border-color:rgba(239,68,68,.5)}
+
+    .btn{cursor:pointer;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:8px 12px}
+    .btn-primary{background:linear-gradient(90deg, var(--primary), var(--accent));border:0;box-shadow:var(--glow)}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .btn-mini{padding:6px 8px;border-radius:8px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .between{justify-content:space-between}
+
+    .card{background:#111a33;border:1px solid #1d2b53;border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    @media (max-width: 980px){ .grid-2{grid-template-columns:1fr} }
+
+    .list{list-style:none;margin:0;padding:0}
+    .list li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #1b284f}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .time{color:#9fb6ff;font-size:12px}
+    .skel{position:relative;overflow:hidden;background:#0e1428;border-radius:10px}
+    .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent);animation:sh 1.2s infinite}
+    @keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{border-bottom:1px solid #1b284f;padding:8px;text-align:left;font-size:13px;vertical-align:middle}
+    .table th{color:#9fb6ff;font-weight:600}
+    .me{background:linear-gradient(90deg, rgba(14,165,233,.06), rgba(124,58,237,.06))}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">DevArena</div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="problems.html">Problems</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="profile.html">Profile</a>
+    </div>
+    <div class="row">
+      <div id="user-chip" class="user-chip" style="display:none">
+        <img id="user-avatar" class="avatar" alt="avatar" />
+        <span id="user-name"></span>
+      </div>
+      <button id="btn-logout" class="btn btn-ghost">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Header -->
+    <section class="card">
+      <div class="header">
+        <div>
+          <h1 id="c-title" class="title skel" style="height:28px;width:60%"></h1>
+          <div class="row" style="gap:8px">
+            <span id="c-status" class="pill">—</span>
+            <span class="badge">ID: <span id="c-id">—</span></span>
+          </div>
+          <div id="c-desc" class="muted" style="margin-top:6px"></div>
+        </div>
+        <div class="row">
+          <div class="badge">Starts: <span id="c-start">—</span></div>
+          <div class="badge">Ends: <span id="c-end">—</span></div>
+          <div class="badge">Participants: <span id="c-part">—</span></div>
+          <div class="badge">Time: <span id="c-countdown">—</span></div>
+          <button id="btn-join" class="btn btn-primary">Join</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats + Problems + Scoreboard -->
+    <div class="grid-2" style="margin-top:16px">
+      <section class="card">
+        <div class="row between">
+          <h2 style="margin:0">Problems</h2>
+          <div class="row">
+            <span class="badge">My score: <span id="my-score">0</span></span>
+            <span class="badge">Solved: <span id="my-solved">0</span></span>
+          </div>
+        </div>
+        <ul id="problems" class="list" style="margin-top:6px">
+          <li class="empty">Loading problems…</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="row between">
+          <h2 style="margin:0">Live Scoreboard</h2>
+          <span class="muted">Top 50</span>
+        </div>
+        <div style="overflow:auto;border:1px solid #223056;border-radius:10px;margin-top:8px">
+          <table class="table" id="board">
+            <thead><tr><th>#</th><th>User</th><th>Points</th><th>Solved</th></tr></thead>
+            <tbody id="board-tbody">
+              <tr><td colspan="4" class="muted">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- My submissions -->
+    <section class="card" style="margin-top:16px">
+      <div class="row between">
+        <h2 style="margin:0">My Submissions</h2>
+        <span class="muted">Last 10 in this contest</span>
+      </div>
+      <div style="overflow:auto;border:1px solid #223056;border-radius:10px;margin-top:8px">
+        <table class="table">
+          <thead><tr><th>When</th><th>Problem</th><th>Verdict</th><th>Score</th><th></th></tr></thead>
+          <tbody id="mysubs">
+            <tr><td colspan="5" class="muted">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import { getDatabase, ref as dbRef, get, onValue, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // Firebase config — use your project values
+    const firebaseConfig = {
+  apiKey: "AIzaSyAlqKlTdqMSyoMI_G9NyfLTz4ho2fxdj3s",
+  authDomain: "sp-todo-app.firebaseapp.com",
+  databaseURL: "https://sp-todo-app-default-rtdb.firebaseio.com",
+  projectId: "sp-todo-app",
+  storageBucket: "sp-todo-app.firebasestorage.app",
+  messagingSenderId: "85243071203",
+  appId: "1:85243071203:web:3d2ebbbd35fa2599a893d6",
+  measurementId: "G-7P0JHYS36J"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+    const btnLogout = $("btn-logout");
+
+    const userChip = $("user-chip");
+    const userAvatar = $("user-avatar");
+    const userName = $("user-name");
+
+    const cTitle = $("c-title");
+    const cStatus = $("c-status");
+    const cId = $("c-id");
+    const cDesc = $("c-desc");
+    const cStart = $("c-start");
+    const cEnd = $("c-end");
+    const cPart = $("c-part");
+    const cCountdown = $("c-countdown");
+    const btnJoin = $("btn-join");
+
+    const problemsEl = $("problems");
+    const myScoreEl = $("my-score");
+    const mySolvedEl = $("my-solved");
+    const boardBody = $("board-tbody");
+    const mysubsBody = $("mysubs");
+
+    let currentUser = null;
+    let contest = null;
+    let cid = null;
+    let problemIds = [];
+    let solvedSet = new Set();
+    let myScore = 0;
+    let countdownTimer = null;
+
+    const pointsFor = (d) => d === "hard" ? 40 : d === "medium" ? 20 : 10;
+
+    function q(k){ return new URL(location.href).searchParams.get(k); }
+    function goto(p){ location.href = p; }
+    btnLogout.addEventListener("click", async () => { await signOut(auth); goto("index.html"); });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { goto("index.html"); return; }
+      currentUser = user;
+
+      // Profile check + header chip (default avatar if missing)
+      try {
+        const uSnap = await get(dbRef(db, `users/${user.uid}`));
+        const u = uSnap.val() || {};
+        if (!u.username) { goto("onboarding.html"); return; }
+        userName.textContent = u.displayName || u.username || "You";
+        userAvatar.src = u.photoURL ? u.photoURL : defaultAvatar(u.displayName || u.username || "User");
+        userChip.style.display = "flex";
+      } catch {}
+
+      cid = q("cid");
+      if (!cid) {
+        cTitle.classList.remove("skel");
+        cTitle.textContent = "No contest selected";
+        cDesc.innerHTML = `<div class="muted">Open with ?cid=... or choose from Dashboard.</div>`;
+        return;
+      }
+      await loadContest(cid);
+    });
+
+    async function loadContest(cid) {
+      try {
+        const snap = await get(dbRef(db, `contests/${cid}`));
+        if (!snap.exists()) throw new Error("Contest not found.");
+        contest = snap.val();
+        renderContestHeader();
+        wireJoinButton();
+        loadParticipantsCount();
+        await loadProblemsList();
+        loadScoreboard();
+        loadMySubmissions();
+      } catch (e) {
+        cTitle.classList.remove("skel");
+        cTitle.textContent = "Error loading contest";
+        cDesc.innerHTML = `<div class="muted">${e.message}</div>`;
+      }
+    }
+
+    function renderContestHeader() {
+      cTitle.classList.remove("skel");
+      cTitle.textContent = contest.title || "Contest";
+      cId.textContent = contest.id || cid;
+      cDesc.textContent = contest.description || "";
+      const status = (contest.status || "upcoming").toLowerCase();
+      cStatus.className = `pill ${status}`;
+      cStatus.textContent = status;
+
+      const s = contest.startAt ? new Date(contest.startAt).toLocaleString() : "-";
+      const e = contest.endAt ? new Date(contest.endAt).toLocaleString() : "-";
+      cStart.textContent = s;
+      cEnd.textContent = e;
+
+      // countdown
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        cCountdown.textContent = readableCountdown(contest.startAt, contest.endAt);
+      }, 1000);
+      cCountdown.textContent = readableCountdown(contest.startAt, contest.endAt);
+    }
+
+    function wireJoinButton() {
+      const memRef = dbRef(db, `contestMembers/${cid}/${currentUser.uid}`);
+      onValue(memRef, (snap) => {
+        const joined = !!snap.val();
+        btnJoin.textContent = joined ? "Leave" : "Join";
+        btnJoin.className = joined ? "btn btn-ghost" : "btn btn-primary";
+        btnJoin.onclick = async () => {
+          try {
+            if (joined) {
+              await set(memRef, null);
+            } else {
+              await set(memRef, true);
+            }
+          } catch (e) { alert(e.message); }
+        };
+      });
+    }
+
+    function loadParticipantsCount() {
+      const path = dbRef(db, `contestMembers/${cid}`);
+      onValue(path, (snap) => {
+        if (!snap.exists()) { cPart.textContent = "0"; return; }
+        let count = 0; snap.forEach(()=>count++);
+        cPart.textContent = String(count);
+      });
+    }
+
+    async function loadProblemsList() {
+      problemsEl.innerHTML = `<li class="empty">Loading problems…</li>`;
+      problemIds = Array.isArray(contest.problemIds) ? contest.problemIds : [];
+      if (!problemIds.length) { problemsEl.innerHTML = `<li class="empty">No problems added.</li>`; return; }
+
+      // Compute my solved set within contest window
+      solvedSet = new Set();
+      myScore = 0;
+      try {
+        const mySubSnap = await get(query(dbRef(db, `submissions/${currentUser.uid}`), orderByChild("createdAt"), limitToLast(300)));
+        const rows = [];
+        if (mySubSnap.exists()) mySubSnap.forEach(ch => rows.push(ch.val()));
+        const within = rows.filter(s =>
+          s.verdict === "PASS" &&
+          problemIds.includes(s.problemId) &&
+          inWindow(s.createdAt, contest.startAt, contest.endAt)
+        );
+        // only first PASS per problem counts
+        const seen = new Set();
+        within.sort((a,b)=> (a.createdAt||0)-(b.createdAt||0));
+        within.forEach(s => {
+          if (seen.has(s.problemId)) return;
+          seen.add(s.problemId);
+          solvedSet.add(s.problemId);
+        });
+      } catch {}
+
+      // Fetch problem cards
+      const cards = await Promise.all(problemIds.map(async pid => {
+        try {
+          const ps = await get(dbRef(db, `problems/${pid}`));
+          const p = ps.val() || { problemId: pid, title: "Problem", difficulty: "medium", tags: [] };
+          const d = String(p.difficulty || "medium").toLowerCase();
+          const pts = pointsFor(d);
+          if (solvedSet.has(pid)) myScore += pts;
+          return renderProblemRow({ ...p, pid });
+        } catch {
+          return renderProblemRow({ problemId: pid, title: "Problem", difficulty: "medium", tags: [], pid });
+        }
+      }));
+      myScoreEl.textContent = String(myScore);
+      mySolvedEl.textContent = String(solvedSet.size);
+      problemsEl.innerHTML = cards.join("");
+    }
+
+    function renderProblemRow(p) {
+      const started = hasStarted(contest.startAt);
+      const ended = hasEnded(contest.endAt);
+      const locked = !started || ended;
+      const d = String(p.difficulty || "medium").toLowerCase();
+      const pts = pointsFor(d);
+      const tags = (Array.isArray(p.tags) ? p.tags : []).slice(0,4);
+      const solved = solvedSet.has(p.problemId || p.pid);
+      return `
+        <li>
+          <div style="flex:1;min-width:0">
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.title || "Problem")}</strong>
+              <span class="pill ${d}">${d}</span>
+              <span class="badge">💠 ${pts} pts</span>
+              ${solved ? `<span class="badge" style="border-color:rgba(34,197,94,.5);color:#bbf7d0">✔ Solved</span>` : ``}
+              ${locked ? `<span class="badge">Locked</span>` : ``}
+            </div>
+            <div class="chips" style="margin-top:6px">${tags.map(t => `<span class="badge">${escapeHtml(String(t))}</span>`).join(" ")}</div>
+          </div>
+          <div>
+            ${locked
+              ? `<button class="btn btn-mini" disabled>Open</button>`
+              : `<a class="btn btn-mini" href="practice.html?pid=${encodeURIComponent(p.problemId || p.pid)}&cid=${encodeURIComponent(cid)}">Open</a>`
+            }
+          </div>
+        </li>
+      `;
+    }
+
+    function loadScoreboard() {
+      // Reads optional contest leaderboard at /contestLeaderboard/{cid}
+      onValue(dbRef(db, `contestLeaderboard/${cid}`), (snap) => {
+        if (!snap.exists()) {
+          boardBody.innerHTML = `<tr><td colspan="4" class="muted">Scoreboard not available.</td></tr>`;
+          return;
+        }
+        const rows = [];
+        snap.forEach(ch => rows.push({ uid: ch.key, ...ch.val() }));
+        rows.sort((a,b) => (b.points || 0) - (a.points || 0));
+        const top = rows.slice(0, 50);
+        boardBody.innerHTML = top.map((r, i) => rowHtml(i+1, r)).join("");
+        // highlight me
+        const myRow = boardBody.querySelector(`#row-${currentUser?.uid}`);
+        if (myRow) myRow.classList.add("me");
+      }, (err) => {
+        boardBody.innerHTML = `<tr><td colspan="4" class="muted">Error loading scoreboard: ${escapeHtml(err.message)}</td></tr>`;
+      });
+    }
+
+    function rowHtml(rank, r) {
+      const name = r.username || r.displayName || "User";
+      return `
+        <tr id="row-${r.uid}">
+          <td>#${rank}</td>
+          <td class="row" style="gap:8px"><img class="avatar" src="${defaultAvatar(name)}" alt="" /> ${escapeHtml(name)}</td>
+          <td>${r.points || r.xp || 0}</td>
+          <td>${r.solved || 0}</td>
+        </tr>
+      `;
+    }
+
+    function loadMySubmissions() {
+      onValue(query(dbRef(db, `submissions/${currentUser.uid}`), orderByChild("createdAt"), limitToLast(200)), async (snap) => {
+        if (!snap.exists()) { mysubsBody.innerHTML = `<tr><td colspan="5" class="muted">No submissions.</td></tr>`; return; }
+        const all = [];
+        snap.forEach(ch => all.push({ id: ch.key, ...ch.val() }));
+        const filtered = all
+          .filter(s => problemIds.includes(s.problemId) && inWindow(s.createdAt, contest.startAt, contest.endAt))
+          .sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0))
+          .slice(0, 10);
+
+        if (!filtered.length) { mysubsBody.innerHTML = `<tr><td colspan="5" class="muted">No submissions within contest window.</td></tr>`; return; }
+
+        // fetch titles
+        const withTitles = await Promise.all(filtered.map(async s => {
+          try {
+            const pSnap = await get(dbRef(db, `problems/${s.problemId}`));
+            const p = pSnap.val() || {};
+            return { ...s, _title: p.title || "Problem" };
+          } catch { return { ...s, _title: "Problem" }; }
+        }));
+
+        mysubsBody.innerHTML = withTitles.map(s => `
+          <tr>
+            <td class="time">${new Date(s.createdAt || 0).toLocaleString()}</td>
+            <td>${escapeHtml(s._title)}</td>
+            <td>${escapeHtml(s.verdict || "")}</td>
+            <td>${s.score ?? ""}</td>
+            <td><a class="btn btn-mini" href="practice.html?pid=${encodeURIComponent(s.problemId)}&cid=${encodeURIComponent(cid)}">Open</a></td>
+          </tr>
+        `).join("");
+      }, (err) => {
+        mysubsBody.innerHTML = `<tr><td colspan="5" class="muted">Error: ${escapeHtml(err.message)}</td></tr>`;
+      });
+    }
+
+    // Helpers
+    function inWindow(ts, startAt, endAt) {
+      if (!ts) return false;
+      if (startAt && ts < startAt) return false;
+      if (endAt && ts > endAt) return false;
+      return true;
+    }
+    function hasStarted(startAt){ return !startAt || Date.now() >= startAt; }
+    function hasEnded(endAt){ return !!endAt && Date.now() > endAt; }
+    function readableCountdown(startAt, endAt) {
+      const now = Date.now();
+      if (startAt && now < startAt) return `Starts in ${fmtDuration(startAt - now)}`;
+      if (endAt && now <= endAt) return `Ends in ${fmtDuration(endAt - now)}`;
+      return "Finished";
+    }
+    function fmtDuration(ms) {
+      if (ms < 0) ms = 0;
+      const s = Math.floor(ms/1000);
+      const d = Math.floor(s/86400);
+      const h = Math.floor((s%86400)/3600);
+      const m = Math.floor((s%3600)/60);
+      const sec = s%60;
+      if (d > 0) return `${d}d ${h}h ${m}m`;
+      if (h > 0) return `${h}h ${m}m ${sec}s`;
+      if (m > 0) return `${m}m ${sec}s`;
+      return `${sec}s`;
+    }
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function defaultAvatar(nameOrHandle = "User") {
+      const init = initialsFrom(nameOrHandle);
+      const svg = `
+        <svg xmlns='http://www.w3.org/2000/svg' width='26' height='26'>
+          <rect width='100%' height='100%' rx='13' fill='#0e152b'/>
+          <text x='50%' y='55%' text-anchor='middle' dominant-baseline='middle'
+                fill='#9fb6ff' font-family='JetBrains Mono, monospace' font-size='12' font-weight='700'>${init}</text>
+        </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+    function initialsFrom(name) {
+      const n = (name || "U").trim();
+      const parts = n.split(/\s+/);
+      const a = parts[0]?.[0] || "U";
+      const b = parts[1]?.[0] || "";
+      return (a + b).toUpperCase();
+    }
+  </script>
+</body>
+</html>

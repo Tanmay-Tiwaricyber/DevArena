@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevArena — Practice</title>
+  <meta name="color-scheme" content="dark" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Monaco Editor (optional; will fallback to textarea if it doesn't load) -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.43.0/min/vs/loader.js"></script>
+
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f162e; --card:#111a33; --text:#e6f0ff; --muted:#8ea1c7;
+      --primary:#0ea5e9; --accent:#7c3aed; --border:#1d2b53; --success:#10b981; --danger:#ef4444;
+      --tag:#2a3869; --chip:#0e152b; --glow:0 0 28px rgba(14,165,233,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+    a{color:#cfe3ff;text-decoration:none}
+    .nav{
+      display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+      border-bottom:1px solid var(--border);background:rgba(10,15,30,.6);backdrop-filter:blur(6px)
+    }
+    .brand{font-weight:700;letter-spacing:.4px;color:var(--primary);text-shadow:var(--glow)}
+    .nav-links{display:flex;gap:12px;align-items:center}
+    .nav-links a{padding:6px 10px;border:1px solid transparent;border-radius:8px;color:#cfe3ff}
+    .nav-links a:hover{border-color:#223056;background:#0d1632}
+    .user-chip{display:flex;gap:8px;align-items:center;background:#0e152b;border:1px solid #223056;padding:6px 10px;border-radius:999px}
+    .avatar{width:26px;height:26px;border-radius:999px;object-fit:cover;background:#0c1430}
+
+    .container{max-width:1200px;margin:18px auto;padding:0 16px}
+    .grid-2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+    @media (max-width:980px){ .grid-2{grid-template-columns:1fr} }
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .title{margin:0 0 8px;font-size: clamp(20px, 3.6vw, 30px)}
+    .muted{color:var(--muted)}
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:4px 8px;border:1px solid #2a3869;background:#0d142c
+    }
+    .pill.easy{border-color: rgba(34,197,94,.5); color:#bbf7d0}
+    .pill.medium{border-color: rgba(234,179,8,.5); color:#fde68a}
+    .pill.hard{border-color: rgba(239,68,68,.5); color:#fecaca}
+    .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .tag{font-size:11px;border:1px solid #2a3869;border-radius:999px;padding:3px 8px;color:#cfe3ff;background:#0b142c}
+    .section-title{margin:12px 0 6px}
+    .io{background:#0d142c;border:1px solid #223056;border-radius:10px;padding:10px}
+    .examples .ex{border:1px solid #223056;background:#0e152b;border-radius:10px;padding:10px;margin-top:8px}
+
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .between{justify-content:space-between}
+    .btn{cursor:pointer;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:10px 14px}
+    .btn-primary{background:linear-gradient(90deg, var(--primary), var(--accent));border:0;box-shadow:var(--glow)}
+    .btn-success{background:linear-gradient(90deg, var(--success), #06b6d4);border:0;box-shadow:0 0 18px rgba(16,185,129,.35)}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .small{font-size:12px}
+
+    .editor-wrap{display:flex;flex-direction:column;gap:10px}
+    .editor{height:420px;border:1px solid #223056;border-radius:12px;background:#0b1325}
+    textarea.editor-ta{height:420px;width:100%;background:#0b1325;border:1px solid #223056;border-radius:12px;color:var(--text);padding:10px;font-family:"JetBrains Mono",monospace}
+
+    .console{background:#0e1428;border:1px solid #1b2747;border-radius:12px;padding:12px;max-height:300px;overflow:auto}
+    .console .line{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid #1a2240;padding:6px 0}
+    .console .line:last-child{border-bottom:none}
+    .ok{color:#86efac}
+    .bad{color:#fca5a5}
+    .badge{border:1px solid #2a3869;border-radius:999px;padding:3px 8px;background:#0d142c;font-size:12px}
+
+    .skel{position:relative;overflow:hidden;background:#0e1428;border-radius:10px}
+    .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent);animation:sh 1.2s infinite}
+    @keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">DevArena</div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="problems.html">Problems</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="profile.html">Profile</a>
+    </div>
+    <div class="row">
+      <div id="user-chip" class="user-chip" style="display:none">
+        <img id="user-avatar" class="avatar" alt="avatar" />
+        <span id="user-name"></span>
+      </div>
+      <button id="btn-logout" class="btn btn-ghost">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="grid-2">
+      <!-- Left: Problem -->
+      <section class="card">
+        <div class="row between">
+          <h1 id="p-title" class="title skel" style="height:28px;width:60%"></h1>
+          <div class="row">
+            <span id="p-diff" class="pill"></span>
+            <span id="p-points" class="badge" title="Points">💠 0 pts</span>
+            <button id="btn-copy-link" class="btn btn-ghost small">Copy link</button>
+          </div>
+        </div>
+        <div id="p-tags" class="tags"></div>
+
+        <h3 class="section-title">Description</h3>
+        <div id="p-desc" class="skel" style="height:120px"></div>
+
+        <h3 class="section-title">Input</h3>
+        <div id="p-input" class="io skel" style="height:38px"></div>
+
+        <h3 class="section-title">Output</h3>
+        <div id="p-output" class="io skel" style="height:38px"></div>
+
+        <h3 class="section-title">Constraints</h3>
+        <ul id="p-constraints" class="io skel" style="min-height:38px;list-style:disc;padding-left:26px"></ul>
+
+        <h3 class="section-title">Examples</h3>
+        <div id="p-examples" class="examples">
+          <div class="skel" style="height:70px;margin-bottom:8px"></div>
+          <div class="skel" style="height:70px"></div>
+        </div>
+      </section>
+
+      <!-- Right: Editor + Actions -->
+      <section class="card">
+        <div class="row between">
+          <h2 style="margin:0">Editor</h2>
+          <div class="row">
+            <select id="language" class="btn small">
+              <option value="javascript" selected>JavaScript</option>
+              <!-- extend later -->
+            </select>
+            <button id="btn-reset" class="btn btn-ghost small" title="Reset to starter code">Reset</button>
+          </div>
+        </div>
+
+        <div class="editor-wrap" style="margin-top:8px">
+          <div id="editor" class="editor"></div>
+          <textarea id="editor-ta" class="editor-ta" style="display:none"></textarea>
+        </div>
+
+        <div class="row between" style="margin-top:8px">
+          <label class="row small" style="gap:6px">
+            <input id="toggle-ai-samples" type="checkbox" />
+            <span class="muted">Ask AI to check samples</span>
+          </label>
+          <div class="row">
+            <button id="btn-run" class="btn">Run Samples</button>
+            <button id="btn-submit" class="btn btn-success">Submit</button>
+          </div>
+        </div>
+
+        <div id="console" class="console" style="margin-top:10px">
+          <div class="line"><span class="muted">Console ready.</span><span></span></div>
+        </div>
+
+        <div class="muted small" style="margin-top:6px">
+          Tips: Shift+Enter = Run Samples • Ctrl/Cmd+Enter = Submit
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import { getDatabase, ref as dbRef, get, push, set, update, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // Firebase config — replace with your project values
+    const firebaseConfig = {
+  apiKey: "AIzaSyAlqKlTdqMSyoMI_G9NyfLTz4ho2fxdj3s",
+  authDomain: "sp-todo-app.firebaseapp.com",
+  databaseURL: "https://sp-todo-app-default-rtdb.firebaseio.com",
+  projectId: "sp-todo-app",
+  storageBucket: "sp-todo-app.firebasestorage.app",
+  messagingSenderId: "85243071203",
+  appId: "1:85243071203:web:3d2ebbbd35fa2599a893d6",
+  measurementId: "G-7P0JHYS36J"
+};
+
+
+    // Gemini API key (client-only). Restrict this key to your domain in Google Cloud console.
+    // You can set window.DEVARENA_GEMINI_KEY in a separate script tag to avoid editing this file.
+    const GEMINI_API_KEY = window.DEVARENA_GEMINI_KEY || "YOUR_GEMINI_API_KEY";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+    const userChip = $("user-chip");
+    const userName = $("user-name");
+    const userAvatar = $("user-avatar");
+    const btnLogout = $("btn-logout");
+    const btnCopyLink = $("btn-copy-link");
+
+    const pTitle = $("p-title");
+    const pDiff = $("p-diff");
+    const pPoints = $("p-points");
+    const pTags = $("p-tags");
+    const pDesc = $("p-desc");
+    const pInput = $("p-input");
+    const pOutput = $("p-output");
+    const pConstraints = $("p-constraints");
+    const pExamples = $("p-examples");
+
+    const languageEl = $("language");
+    const editorDiv = $("editor");
+    const editorTA = $("editor-ta");
+    const btnRun = $("btn-run");
+    const btnSubmit = $("btn-submit");
+    const btnReset = $("btn-reset");
+    const consoleEl = $("console");
+    const toggleAISamples = $("toggle-ai-samples");
+
+    let currentUser = null;
+    let problem = null;
+    let pid = null;
+    let editor = null;
+    let starterCode = `function solve(input) {\n  // TODO\n  return "";\n}\n`;
+
+    const pointsFor = (d) => d === "hard" ? 40 : d === "medium" ? 20 : 10;
+    const computeRank = (xp) => xp >= 2000 ? "Guru" : xp >= 1000 ? "Hacker" : xp >= 500 ? "Coder" : "Newbie";
+
+    function qparam(k) { return new URL(window.location.href).searchParams.get(k); }
+    function goto(path) { window.location.href = path; }
+    function addLine(left, right = "", cls = "") {
+      const div = document.createElement("div");
+      div.className = "line";
+      div.innerHTML = `<span class="${cls}">${left}</span><span class="muted">${right}</span>`;
+      consoleEl.appendChild(div);
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+    function clearConsole(msg = "Console ready.") {
+      consoleEl.innerHTML = `<div class="line"><span class="muted">${msg}</span><span></span></div>`;
+    }
+    const escapeHtml = (s) => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    function normalizeOut(s) {
+      return String(s ?? "").replace(/\r\n/g, "\n").replace(/\s+$/g, "").trim();
+    }
+
+    // Auth gate
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { goto("index.html"); return; }
+      currentUser = user;
+
+      // Ensure profile set (handle present), else onboarding
+      try {
+        const snap = await get(dbRef(db, `users/${user.uid}`));
+        const u = snap.val();
+        if (!u?.username) { goto("onboarding.html"); return; }
+        // Chip
+        userChip.style.display = "flex";
+        userName.textContent = u.displayName || u.username || "You";
+        userAvatar.src = u.photoURL || "";
+      } catch {}
+
+      // Load problem
+      pid = qparam("pid");
+      if (!pid) {
+        pTitle.classList.remove("skel");
+        pTitle.textContent = "No problem selected";
+        pDesc.classList.remove("skel");
+        pDesc.innerHTML = `<div class="muted">Open with ?pid=... or pick a problem from Problems.</div>`;
+        return;
+      }
+      await loadProblem(pid);
+      await initEditor();
+      bindShortcuts();
+      clearConsole("Console ready. Use Run Samples or Submit.");
+    });
+
+    btnLogout.addEventListener("click", async () => { await signOut(auth); goto("index.html"); });
+    btnCopyLink.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(window.location.href); addLine("Link copied ✅"); }
+      catch { addLine("Could not copy link", "", "bad"); }
+    });
+
+    async function loadProblem(pid) {
+      try {
+        const snap = await get(dbRef(db, `problems/${pid}`));
+        if (!snap.exists()) throw new Error("Problem not found.");
+        problem = snap.val();
+        // Render
+        pTitle.classList.remove("skel");
+        pTitle.textContent = problem.title || "Problem";
+
+        const d = String(problem.difficulty || "medium").toLowerCase();
+        pDiff.className = `pill ${d}`;
+        pDiff.textContent = d;
+        pPoints.textContent = `💠 ${pointsFor(d)} pts`;
+
+        pTags.innerHTML = (Array.isArray(problem.tags) ? problem.tags : []).map(t => `<span class="tag">${escapeHtml(String(t))}</span>`).join("");
+
+        pDesc.classList.remove("skel");
+        pDesc.innerHTML = `<div style="white-space:pre-wrap">${escapeHtml(problem.description || "")}</div>`;
+
+        pInput.classList.remove("skel");
+        pInput.innerHTML = `<div style="white-space:pre-wrap">${escapeHtml(problem.inputFormat || "")}</div>`;
+
+        pOutput.classList.remove("skel");
+        pOutput.innerHTML = `<div style="white-space:pre-wrap">${escapeHtml(problem.outputFormat || "")}</div>`;
+
+        const constraints = Array.isArray(problem.constraints) ? problem.constraints : [];
+        pConstraints.classList.remove("skel");
+        pConstraints.innerHTML = constraints.length
+          ? constraints.map(c => `<li>${escapeHtml(String(c))}</li>`).join("")
+          : `<div class="muted">No constraints provided.</div>`;
+
+        const ex = Array.isArray(problem.examples) ? problem.examples : [];
+        pExamples.innerHTML = ex.length ? ex.map((e, idx) => `
+          <div class="ex">
+            <div class="row" style="justify-content:space-between">
+              <strong>Example ${idx+1}</strong>
+              <span class="badge">Sample</span>
+            </div>
+            <div class="row" style="gap:8px;margin-top:6px">
+              <div style="flex:1">
+                <div class="muted small">Input</div>
+                <pre style="white-space:pre-wrap;margin:4px 0 0">${escapeHtml(String(e.input || ""))}</pre>
+              </div>
+              <div style="flex:1">
+                <div class="muted small">Output</div>
+                <pre style="white-space:pre-wrap;margin:4px 0 0">${escapeHtml(String(e.output || ""))}</pre>
+              </div>
+            </div>
+            ${e.explanation ? `<div style="margin-top:6px" class="muted small">${escapeHtml(String(e.explanation))}</div>` : ""}
+          </div>
+        `).join("") : `<div class="muted">No examples provided.</div>`;
+
+        starterCode = problem.starterCodeJS || starterCode;
+      } catch (e) {
+        pTitle.classList.remove("skel");
+        pTitle.textContent = "Error loading problem";
+        pDesc.classList.remove("skel");
+        pDesc.innerHTML = `<div class="muted">${e.message}</div>`;
+      }
+    }
+
+    async function initEditor() {
+      const key = codeKey();
+      const saved = localStorage.getItem(key);
+      const initial = saved || starterCode;
+
+      if (window.require) {
+        window.require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.43.0/min/vs' }});
+        window.require(['vs/editor/editor.main'], function() {
+          editor = monaco.editor.create(editorDiv, {
+            value: initial,
+            language: "javascript",
+            theme: "vs-dark",
+            fontFamily: "JetBrains Mono, monospace",
+            fontLigatures: true,
+            automaticLayout: true
+          });
+          editor.onDidChangeModelContent(() => debounceSave());
+        });
+      } else {
+        editorDiv.style.display = "none";
+        editorTA.style.display = "block";
+        editorTA.value = initial;
+        editorTA.addEventListener("input", debounceSave);
+      }
+
+      btnReset.addEventListener("click", () => { setCode(starterCode); addLine("Starter code restored."); });
+      btnRun.addEventListener("click", runSamples);
+      btnSubmit.addEventListener("click", submitFinal);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); runSamples(); }
+        else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitFinal(); }
+      });
+    }
+
+    function getCode(){ return editor ? editor.getValue() : editorTA.value; }
+    function setCode(v){ if (editor) editor.setValue(v); else editorTA.value = v; saveCode(v); }
+    function codeKey(){ return `code_${pid}_${currentUser?.uid || "anon"}`; }
+    function saveCode(v){ try { localStorage.setItem(codeKey(), v); } catch{} }
+    let saveTimer = null;
+    function debounceSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => saveCode(getCode()), 250); }
+
+    // -------- Local sample run (Web Worker sandbox) --------
+    async function runSamples() {
+      if (!problem) return;
+      clearConsole("Running samples...");
+      if (toggleAISamples.checked) return runSamplesAI();
+
+      const code = getCode();
+      const ex = Array.isArray(problem.examples) ? problem.examples : [];
+      if (!ex.length) { addLine("No samples to run.", "", "bad"); return; }
+
+      btnRun.disabled = true; btnRun.style.opacity = .8;
+      try {
+        let passed = 0, totalTime = 0;
+        for (let i = 0; i < ex.length; i++) {
+          const input = String(ex[i].input ?? "");
+          const expected = normalizeOut(ex[i].output ?? "");
+          const t0 = performance.now();
+          const out = await runInWorker(code, input, 2500);
+          const dt = Math.round(performance.now() - t0);
+          totalTime += dt;
+
+          if (out.error) {
+            addLine(`Sample ${i+1}: Error`, `${out.error} • ${dt}ms`, "bad");
+            continue;
+          }
+          const got = normalizeOut(out.output);
+          const ok = got === expected;
+          if (ok) { passed++; addLine(`Sample ${i+1}: PASS`, `${dt}ms`, "ok"); }
+          else {
+            addLine(`Sample ${i+1}: FAIL`, `${dt}ms`, "bad");
+            addLine("Expected", truncate(expected, 160), "muted");
+            addLine("Got", truncate(got, 160), "muted");
+          }
+        }
+        addLine(`Result: ${passed}/${ex.length} samples`, `${totalTime}ms total`, passed === ex.length ? "ok" : "bad");
+      } catch (e) {
+        addLine("Run failed", e.message || String(e), "bad");
+      } finally {
+        btnRun.disabled = false; btnRun.style.opacity = 1;
+      }
+    }
+
+    function runInWorker(code, input, timeoutMs = 2500) {
+      const workerSrc = `
+        self.onmessage = async (e) => {
+          const { code, input } = e.data;
+          const res = { output: null, error: null };
+          try {
+            const factory = new Function(code + "\\n;return (typeof solve==='function'? solve : null);");
+            const solve = factory();
+            if (typeof solve !== 'function') throw new Error("No solve(input) function found.");
+            const out = await (async () => solve(input))();
+            res.output = (out === undefined || out === null) ? "" : String(out);
+          } catch (err) {
+            res.error = String(err && (err.message || err));
+          }
+          postMessage(res);
+        };
+      `;
+      const blob = new Blob([workerSrc], { type: "application/javascript" });
+      const url = URL.createObjectURL(blob);
+      const worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => { try { worker.terminate(); } catch {}; resolve({ error: "Timeout", output: null }); }, timeoutMs);
+        worker.onmessage = (ev) => { clearTimeout(timer); resolve(ev.data); try { worker.terminate(); } catch{} };
+        worker.onerror = (err) => { clearTimeout(timer); resolve({ error: String(err.message || err), output: null }); try { worker.terminate(); } catch{} };
+        worker.postMessage({ code, input });
+      });
+    }
+
+    // -------- AI helpers --------
+    async function geminiJson(prompt) {
+      if (!GEMINI_API_KEY || GEMINI_API_KEY.startsWith("YOUR_")) {
+        throw new Error("Missing GEMINI API key. Set window.DEVARENA_GEMINI_KEY or hardcode a restricted key.");
+      }
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" +
+                  encodeURIComponent(GEMINI_API_KEY);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { response_mime_type: "application/json" }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data?.error?.message || JSON.stringify(data);
+        throw new Error("Gemini error: " + msg);
+      }
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      try { return JSON.parse(text); }
+      catch {
+        const s = text.indexOf("{"), e = text.lastIndexOf("}");
+        if (s >= 0 && e >= s) { try { return JSON.parse(text.slice(s, e+1)); } catch {} }
+        throw new Error("Failed to parse Gemini JSON.");
+      }
+    }
+
+    function buildSamplesPrompt(problem, code, language) {
+      return `
+You are an impartial reviewer. Evaluate ONLY the provided examples for this coding problem.
+
+Return ONLY strict JSON:
+{
+  "cases": [
+    { "index": number, "input": string, "expected": string, "got": string, "pass": boolean, "reason": string }
+  ],
+  "feedback": string
+}
+
+Problem:
+${JSON.stringify({ title: problem.title, description: problem.description, inputFormat: problem.inputFormat, outputFormat: problem.outputFormat, examples: problem.examples })}
+
+User submission (language: ${language}):
+${code}
+
+Instructions:
+- Include exactly one case per example in the same order.
+- Compare user's likely output to expected. If uncertain, make best-effort reasoning; if mismatch, pass=false and explain shortly.
+- JSON only. No markdown.
+      `.trim();
+    }
+
+    async function runSamplesAI() {
+      if (!problem) return;
+      const code = getCode();
+      btnRun.disabled = true; btnRun.style.opacity = 0.8;
+      clearConsole("Asking AI to check samples...");
+      const t0 = performance.now();
+      try {
+        const out = await geminiJson(buildSamplesPrompt(problem, code, languageEl.value || "javascript"));
+        const cases = out.cases || [];
+        let passed = 0, total = cases.length;
+        cases.forEach((c, i) => {
+          const ok = !!c.pass;
+          if (ok) passed++;
+          addLine(`Sample ${i+1}: ${ok ? "PASS" : "FAIL"}`, "", ok ? "ok" : "bad");
+          if (!ok) {
+            if (c.reason) addLine("Reason", c.reason, "muted");
+            if (c.expected) addLine("Expected", truncate(c.expected, 140), "muted");
+            if (c.got) addLine("Got", truncate(c.got, 140), "muted");
+          }
+        });
+        const dt = Math.round(performance.now() - t0);
+        addLine(`AI summary: ${passed}/${total}`, `latency ${dt}ms`, passed === total ? "ok" : "bad");
+        if (out.feedback) addLine("Feedback", out.feedback, "muted");
+      } catch (e) {
+        addLine("AI sample check error", e.message || String(e), "bad");
+      } finally {
+        btnRun.disabled = false; btnRun.style.opacity = 1;
+      }
+    }
+
+    function buildJudgePrompt(problemJSON, code, language) {
+      return `
+You are a strict judge. Evaluate the user's solution logically (no code execution). Create 6-10 targeted tests including edge cases.
+
+Return ONLY strict JSON:
+{
+  "verdict": "PASS" | "FAIL",
+  "score": number, 
+  "passed": number,
+  "total": number,
+  "failedCases": [{"input": string, "expected": string, "reason": string}],
+  "feedback": string,
+  "notes": string
+}
+
+Problem:
+${JSON.stringify(problemJSON)}
+
+User submission:
+Language: ${language}
+Code:
+${code}
+
+Constraints:
+- Tests must match the stated input/output format.
+- If logic seems fully correct, PASS with high score; else FAIL and list failedCases.
+- Be concise; JSON only.
+      `.trim();
+    }
+
+    // -------- Final submit with AI judge + RTDB updates (client-side) --------
+    async function submitFinal() {
+      if (!problem) return;
+      clearConsole("Submitting to AI judge...");
+      const code = getCode();
+      btnSubmit.disabled = true; btnSubmit.style.opacity = 0.8;
+
+      const t0 = performance.now();
+      try {
+        // Ask AI to judge
+        const judge = await geminiJson(buildJudgePrompt(problem, code, languageEl.value || "javascript"));
+        const dt = Math.round(performance.now() - t0);
+
+        addLine(`Verdict: ${judge.verdict || "FAIL"} • Score: ${judge.score ?? 0}`, `AI latency ${dt}ms`, judge.verdict === "PASS" ? "ok" : "bad");
+        if (typeof judge.passed === "number" && typeof judge.total === "number") {
+          addLine(`Tests: ${judge.passed}/${judge.total}`, "");
+        }
+        if (Array.isArray(judge.failedCases) && judge.failedCases.length) {
+          judge.failedCases.slice(0, 6).forEach((fc, i) => {
+            addLine(`Case ${i+1}: FAIL`, "", "bad");
+            if (fc.input) addLine("Input", truncate(fc.input, 160), "muted");
+            if (fc.expected) addLine("Expected", truncate(fc.expected, 160), "muted");
+            if (fc.reason) addLine("Reason", fc.reason, "muted");
+          });
+        }
+        if (judge.feedback) addLine("Feedback", judge.feedback, "muted");
+
+        // Save submission
+        const subRef = push(dbRef(db, `submissions/${currentUser.uid}`));
+        const submissionId = subRef.key;
+        const verdict = judge.verdict || "FAIL";
+        await set(subRef, {
+          submissionId,
+          problemId: pid,
+          language: languageEl.value || "javascript",
+          code,
+          verdict,
+          score: judge.score ?? 0,
+          feedback: judge.feedback || "",
+          details: judge,
+          createdAt: Date.now()
+        });
+
+        // Update attempts
+        await update(dbRef(db, `users/${currentUser.uid}/stats`), {
+          attemptsCount: (await getVal(`users/${currentUser.uid}/stats/attemptsCount`)) + 1
+        });
+
+        // If PASS: update XP, rank, badges, leaderboard, streak (client-side)
+        if (verdict === "PASS") {
+          await applyPassRewards(judge);
+        }
+      } catch (e) {
+        addLine("Submit error", e.message || String(e), "bad");
+      } finally {
+        btnSubmit.disabled = false; btnSubmit.style.opacity = 1;
+      }
+    }
+
+    async function applyPassRewards(judge) {
+      const uid = currentUser.uid;
+      // Check if first time solving this problem (avoid duplicate XP)
+      const already = await get(dbRef(db, `userSolved/${uid}/${pid}`));
+      const firstSolve = !already.exists();
+
+      // Load user
+      const userSnap = await get(dbRef(db, `users/${uid}`));
+      const u = userSnap.val() || {};
+      const d = String(problem.difficulty || "medium").toLowerCase();
+      const xpGain = firstSolve ? pointsFor(d) : 0;
+
+      const now = Date.now();
+      const prevLast = u.lastSolvedAt || 0;
+      const prevDay = dayNumber(prevLast);
+      const today = dayNumber(now);
+      let newStreak = u.stats?.streak || 0;
+      if (firstSolve) {
+        if (prevDay === today) {
+          // same day: keep streak
+        } else if (prevDay === today - 1) {
+          newStreak += 1;
+        } else {
+          newStreak = 1;
+        }
+      }
+
+      const newSolved = (u.stats?.solvedCount || 0) + (firstSolve ? 1 : 0);
+      const newAttempts = (u.stats?.attemptsCount || 0); // attempts already incremented
+      const newXp = (u.xp || 0) + xpGain;
+      const newRank = computeRank(newXp);
+
+      // Update badges (simple demo)
+      const badges = { ...(u.badges || {}) };
+      if (firstSolve && !badges.first_solve) badges.first_solve = true;
+      if (!badges.ten_solved && newSolved >= 10) badges.ten_solved = true;
+      if (newXp >= 500) badges.xp_500 = true;
+      if (newXp >= 1000) badges.xp_1000 = true;
+      if (newXp >= 2000) badges.xp_2000 = true;
+      if (newStreak >= 3) badges.streak_3 = true;
+      if (newStreak >= 7) badges.streak_7 = true;
+
+      // Commit updates
+      const updates = {};
+      updates[`users/${uid}/xp`] = newXp;
+      updates[`users/${uid}/rank`] = newRank;
+      updates[`users/${uid}/lastSolvedAt`] = now;
+      updates[`users/${uid}/stats/solvedCount`] = newSolved;
+      updates[`users/${uid}/stats/streak`] = newStreak;
+      updates[`users/${uid}/badges`] = badges;
+      if (firstSolve) updates[`userSolved/${uid}/${pid}`] = true;
+
+      updates[`leaderboard/${uid}/username`] = u.username || u.displayName || "User";
+      updates[`leaderboard/${uid}/xp`] = newXp;
+      updates[`leaderboard/${uid}/solvedCount`] = newSolved;
+      updates[`leaderboard/${uid}/rank`] = newRank;
+      updates[`leaderboard/${uid}/updatedAt`] = now;
+
+      await update(dbRef(db), updates);
+
+      addLine(`Rewards: +${xpGain} XP${firstSolve ? " (first solve)" : " (already solved)"}`, `New rank: ${newRank}`, "ok");
+    }
+
+    function dayNumber(ts) {
+      if (!ts) return -1;
+      const d = new Date(ts);
+      return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 86400000);
+    }
+
+    function truncate(s, n) {
+      const str = String(s || ""); return str.length > n ? str.slice(0, n) + "…" : str;
+    }
+
+    async function getVal(path) {
+      const snap = await get(dbRef(db, path));
+      return snap.exists() ? (snap.val() || 0) : 0;
+    }
+  </script>
+</body>
+</html>

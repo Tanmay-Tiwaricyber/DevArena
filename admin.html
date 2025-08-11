@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevArena — Admin CMS</title>
+  <meta name="color-scheme" content="dark" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f162e; --card:#111a33; --text:#e6f0ff; --muted:#8ea1c7;
+      --primary:#0ea5e9; --accent:#7c3aed; --border:#1d2b53; --success:#10b981; --danger:#ef4444; --warn:#f59e0b;
+      --chip:#0e152b; --glow:0 0 28px rgba(14,165,233,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+    a{color:#cfe3ff;text-decoration:none}
+    img{display:block;max-width:100%}
+    button{font:inherit}
+
+    /* NAV */
+    .nav{
+      position:sticky; top:0; z-index:10;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; flex-wrap:wrap;
+      padding:14px 20px; border-bottom:1px solid var(--border);
+      background:rgba(10,15,30,.6); backdrop-filter: blur(6px);
+    }
+    .brand{font-weight:700;letter-spacing:.4px;color:var(--primary);text-shadow:var(--glow)}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{cursor:pointer;border-radius:999px;border:1px solid #223056;background:#0e152b;color:#cfe3ff;padding:8px 12px}
+    .tab.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(14,165,233,.18) inset}
+    .nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{border:1px solid #223056;border-radius:999px;padding:6px 10px;background:var(--chip);color:#cfe3ff;font-size:12px}
+
+    /* LAYOUT */
+    .container{max-width:1260px;margin:18px auto;padding:0 16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .title{margin:0 0 8px;font-size: clamp(20px, 3.6vw, 28px)}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .between{justify-content:space-between}
+    .btn{cursor:pointer;border-radius:10px;border:1px solid var(--border);background:#0f162e;color:var(--text);padding:8px 12px}
+    .btn-primary{background:linear-gradient(90deg, var(--primary), var(--accent));border:0;box-shadow:var(--glow)}
+    .btn-danger{background:linear-gradient(90deg, var(--danger), #fb7185);border:0}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .btn-warn{background:linear-gradient(90deg, var(--warn), #f97316);border:0}
+    .input, textarea, select{width:100%;padding:10px;border-radius:10px;background:#0c1430;color:#e6f0ff;border:1px solid #1d2b53}
+    textarea{min-height:100px;resize:vertical}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .grid3{display:grid;grid-template-columns:repeat(3, 1fr);gap:16px}
+    @media (max-width: 1000px){ .grid2, .grid3{grid-template-columns:1fr} }
+
+    /* TABLE */
+    .table-wrap{overflow:auto;border:1px solid #223056;border-radius:12px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #1b284f;padding:10px;text-align:left;font-size:13px;vertical-align:top}
+    th{color:#9fb6ff;font-weight:600;position:sticky; top:0; background:#111a33}
+    .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:3px 8px;border:1px solid #2a3869;background:#0d142c}
+    .pill.ok{border-color:rgba(16,185,129,.5);color:#c7f9de}
+    .pill.no{border-color:rgba(239,68,68,.5);color:#fecaca}
+    .pill.warn{border-color:rgba(245,158,11,.5);color:#fde68a}
+
+    .list{list-style:none;margin:0;padding:0}
+    .list li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #1b284f}
+
+    .section{display:none}
+    .section.active{display:block}
+
+    .skel{position:relative;overflow:hidden;background:#0e1428;border-radius:10px}
+    .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent);animation:sh 1.2s infinite}
+    @keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+    .hint{color:#9fb6ff;font-size:12px}
+    .warn-text{color:#f8d06b}
+    .ok-text{color:#86efac}
+    .danger-text{color:#fca5a5}
+
+    /* LANG chips */
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip-toggle{border:1px solid #223056;border-radius:999px;padding:6px 10px;background:#0e152b;color:#cfe3ff;font-size:12px;cursor:pointer}
+    .chip-toggle.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(14,165,233,.18) inset}
+
+    /* MODAL */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:50;align-items:center;justify-content:center;padding:16px}
+    .modal{width:min(880px, 100%);background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .modal-title{margin:0;font-size:20px}
+    .close{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:20px;padding:6px 8px}
+
+    /* RESPONSIVE SAFETY */
+    .break{word-break:break-word;overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">DevArena — Admin</div>
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="problems">Problems</button>
+      <button class="tab" data-tab="contests">Contests</button>
+      <button class="tab" data-tab="users">Users</button>
+      <button class="tab" data-tab="subs">Submissions</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+    <div class="nav-actions">
+      <span id="admin-chip" class="chip" style="display:none">Admin</span>
+      <button id="btn-logout" class="btn btn-ghost">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- OVERVIEW -->
+    <section id="sec-overview" class="section active">
+      <div class="grid3">
+        <div class="card">
+          <h2 class="title">Quick stats</h2>
+          <div class="row" style="gap:12px;flex-wrap:wrap">
+            <span class="chip">Problems: <b id="ov-problems">—</b></span>
+            <span class="chip">Users: <b id="ov-users">—</b></span>
+            <span class="chip">Submissions: <b id="ov-subs">—</b></span>
+            <span class="chip">Contests: <b id="ov-contests">—</b></span>
+          </div>
+          <div class="hint" style="margin-top:8px">Users see only published problems. Manage visibility in Problems tab.</div>
+        </div>
+        <div class="card">
+          <h2 class="title">Announcements</h2>
+          <div class="row">
+            <input id="ann-text" class="input" placeholder="Publish an announcement..." />
+            <button id="btn-ann" class="btn btn-primary">Publish</button>
+          </div>
+          <ul id="ann-list" class="list" style="margin-top:8px"><li class="muted">Loading…</li></ul>
+        </div>
+        <div class="card">
+          <h2 class="title">Notes</h2>
+          <ul class="list">
+            <li><span class="muted">Problems support multiple languages via languages[] + per-language starterCode fields.</span></li>
+            <li><span class="muted">Users' dashboard lists admin-uploaded problems (no AI feed).</span></li>
+            <li><span class="muted">Contest scoreboard (optional): write to /contestLeaderboard/{cid}.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEMS -->
+    <section id="sec-problems" class="section">
+      <div class="card">
+        <div class="row between">
+          <h2 class="title">Problems</h2>
+          <div class="row">
+            <button id="btn-prob-new" class="btn btn-primary">+ New</button>
+            <button id="btn-prob-ai" class="btn">Generate with AI</button>
+          </div>
+        </div>
+
+        <div class="row" style="gap:8px; margin:8px 0">
+          <input id="prob-q" class="input" placeholder="Search title, tag" style="max-width:340px" />
+          <select id="prob-diff" class="input" style="max-width:150px">
+            <option value="all">All difficulties</option>
+            <option value="easy">easy</option><option value="medium" selected>medium</option><option value="hard">hard</option>
+          </select>
+          <select id="prob-pub" class="input" style="max-width:150px">
+            <option value="all">All</option>
+            <option value="only">Published</option>
+            <option value="hide">Unpublished</option>
+          </select>
+          <button id="btn-prob-refresh" class="btn">Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Diff</th><th>Tags</th><th>Langs</th><th>Published</th><th>Created</th><th></th></tr>
+            </thead>
+            <tbody id="problems-tbody">
+              <tr><td colspan="7" class="muted">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTESTS -->
+    <section id="sec-contests" class="section">
+      <div class="card">
+        <div class="row between">
+          <h2 class="title">Contests</h2>
+          <button id="btn-contest-new" class="btn btn-primary">+ New contest</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Status</th><th>Start</th><th>End</th><th>Problems</th><th></th></tr></thead>
+            <tbody id="contests-tbody">
+              <tr><td colspan="6" class="muted">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section id="sec-users" class="section">
+      <div class="card">
+        <h2 class="title">Users</h2>
+        <div class="row" style="gap:8px">
+          <input id="user-q" class="input" placeholder="Search by @handle, email or UID" style="max-width:360px" />
+          <button id="btn-user-search" class="btn">Search</button>
+          <span class="small muted">Tip: use exact handle without @ for fastest results.</span>
+        </div>
+        <div class="table-wrap" style="margin-top:8px">
+          <table>
+            <thead><tr><th>Handle</th><th>Name</th><th>XP</th><th>Rank</th><th>Streak</th><th>Badges</th><th>Banned</th><th></th></tr></thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="8" class="muted">Waiting…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBMISSIONS -->
+    <section id="sec-subs" class="section">
+      <div class="card">
+        <div class="row between">
+          <h2 class="title">Submissions</h2>
+          <span class="muted small">Source: submissions_index (latest 300)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>When</th><th>User</th><th>Problem</th><th>Verdict</th><th>Score</th><th>Lang</th><th></th></tr></thead>
+            <tbody id="subs-tbody"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="sec-settings" class="section">
+      <div class="grid2">
+        <div class="card">
+          <h2 class="title">Admin roles</h2>
+          <div class="row">
+            <input id="role-uid" class="input" placeholder="User UID" />
+            <button id="btn-role-add" class="btn">Grant admin</button>
+            <button id="btn-role-rem" class="btn btn-danger">Revoke admin</button>
+          </div>
+          <ul id="admins-list" class="list" style="margin-top:8px"><li class="muted">Loading…</li></ul>
+        </div>
+        <div class="card">
+          <h2 class="title">Export / Import</h2>
+          <div class="row">
+            <select id="export-node" class="input" style="max-width:220px">
+              <option value="problems">problems</option>
+              <option value="contests">contests</option>
+            </select>
+            <button id="btn-export" class="btn">Export JSON</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <input id="import-node" class="input" placeholder="Node (e.g., problems)" style="max-width:220px" />
+            <input id="import-file" type="file" accept="application/json" />
+            <button id="btn-import" class="btn btn-primary">Import</button>
+          </div>
+          <div id="imp-msg" class="hint" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PROBLEM EDITOR MODAL -->
+  <div id="prob-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="prob-title">
+      <div class="modal-header">
+        <h3 id="prob-title" class="modal-title">New problem</h3>
+        <button id="prob-close" class="close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="row" style="gap:12px">
+        <input id="pe-id" class="input" placeholder="Problem ID (auto)" disabled style="max-width:220px" />
+        <input id="pe-title" class="input" placeholder="Title" />
+        <select id="pe-diff" class="input" style="max-width:150px">
+          <option value="easy">easy</option><option value="medium" selected>medium</option><option value="hard">hard</option>
+        </select>
+        <label class="row small"><input id="pe-pub" type="checkbox" /> <span class="muted">Published</span></label>
+      </div>
+
+      <label>Description</label>
+      <textarea id="pe-desc" class="input" placeholder="Problem description..."></textarea>
+
+      <div class="grid2" style="margin-top:8px">
+        <div>
+          <label>Input format</label>
+          <textarea id="pe-input" class="input" placeholder="Input spec..."></textarea>
+        </div>
+        <div>
+          <label>Output format</label>
+          <textarea id="pe-output" class="input" placeholder="Output spec..."></textarea>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:8px">
+        <div>
+          <label>Constraints (one per line)</label>
+          <textarea id="pe-constraints" class="input" placeholder="n ≤ 1e5"></textarea>
+        </div>
+        <div>
+          <label>Tags (comma separated)</label>
+          <input id="pe-tags" class="input" placeholder="arrays, dp, sorting" />
+        </div>
+      </div>
+
+      <label style="margin-top:8px">Examples (JSON array)</label>
+      <textarea id="pe-examples" class="input" placeholder='[{"input":"...", "output":"...", "explanation":""}]'></textarea>
+
+      <div style="margin-top:8px">
+        <div class="row between">
+          <label>Languages</label>
+          <span class="small muted">Toggle to enable; provide starter code per language</span>
+        </div>
+        <div id="pe-lang-chips" class="chips" style="margin-top:6px"></div>
+      </div>
+
+      <!-- Starters per language -->
+      <div id="pe-starters" class="grid2" style="margin-top:8px"></div>
+
+      <div id="pe-msg" class="hint" style="margin-top:8px"></div>
+      <div class="row" style="justify-content:flex-end; gap:8px; margin-top:8px">
+        <button id="btn-pe-delete" class="btn btn-danger" style="display:none">Delete</button>
+        <button id="btn-pe-save" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEST EDITOR MODAL -->
+  <div id="contest-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="contest-title">
+      <div class="modal-header">
+        <h3 id="contest-title" class="modal-title">New contest</h3>
+        <button id="contest-close" class="close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="row" style="gap:12px">
+        <input id="ce-id" class="input" placeholder="Contest ID (auto)" disabled style="max-width:220px" />
+        <input id="ce-title" class="input" placeholder="Title" />
+        <select id="ce-status" class="input" style="max-width:160px">
+          <option value="upcoming">upcoming</option>
+          <option value="ongoing">ongoing</option>
+          <option value="ended">ended</option>
+        </select>
+      </div>
+
+      <label>Description</label>
+      <textarea id="ce-desc" class="input"></textarea>
+
+      <div class="grid2" style="margin-top:8px">
+        <div>
+          <label>Start time (ms epoch)</label>
+          <input id="ce-start" class="input" placeholder="Date.now()" />
+        </div>
+        <div>
+          <label>End time (ms epoch)</label>
+          <input id="ce-end" class="input" placeholder="" />
+        </div>
+      </div>
+
+      <label style="margin-top:8px">Problem IDs (comma separated)</label>
+      <input id="ce-pids" class="input" placeholder="pid1,pid2,..." />
+
+      <div id="ce-msg" class="hint" style="margin-top:8px"></div>
+      <div class="row" style="justify-content:flex-end; gap:8px; margin-top:8px">
+        <button id="btn-ce-delete" class="btn btn-danger" style="display:none">Delete</button>
+        <button id="btn-ce-save" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import { getDatabase, ref as dbRef, get, set, update, push, onValue, remove, query, orderByChild, limitToLast, equalTo } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // Firebase config — replace with your project values
+    const firebaseConfig = {
+  apiKey: "AIzaSyAlqKlTdqMSyoMI_G9NyfLTz4ho2fxdj3s",
+  authDomain: "sp-todo-app.firebaseapp.com",
+  databaseURL: "https://sp-todo-app-default-rtdb.firebaseio.com",
+  projectId: "sp-todo-app",
+  storageBucket: "sp-todo-app.firebasestorage.app",
+  messagingSenderId: "85243071203",
+  appId: "1:85243071203:web:3d2ebbbd35fa2599a893d6",
+  measurementId: "G-7P0JHYS36J"
+};
+    // Optional Gemini (restrict key to your admin domain)
+    const GEMINI_API_KEY = window.DEVARENA_GEMINI_KEY || "AIzaSyDgHE3CjhBqus_OtsgZRPpETl8J5VaTUGQ";
+
+    // Language catalogs (aligns with practice/problem)
+    const LANGS = ["javascript","typescript","python","java","cpp","go","rust","sql"];
+    const PRETTY = { javascript:"JavaScript", typescript:"TypeScript", python:"Python", java:"Java", cpp:"C++", go:"Go", rust:"Rust", sql:"SQL" };
+    const STARTER = {
+      javascript:`function solve(input){\\n  // TODO\\n  return ""\\n}\\n`,
+      typescript:`function solve(input: string): string {\\n  // TODO\\n  return ""\\n}\\n`,
+      python:`def solve(input: str) -> str:\\n    # TODO\\n    return ""\\n`,
+      java:`import java.io.*; import java.util.*;\\nclass Main{\\n  static String solve(String input){\\n    // TODO\\n    return "";}\\n}\\n`,
+      cpp:`#include <bits/stdc++.h>\\nusing namespace std;\\nstring solve(const string& input){\\n  // TODO\\n  return "";}\\n`,
+      go:`package main\\nfunc solve(input string) string {\\n  // TODO\\n  return ""\\n}\\n`,
+      rust:`fn solve(input: &str) -> String {\\n    // TODO\\n    String::new()\\n}\\n`,
+      sql:`-- Write SQL that transforms input and returns expected output\\n`
+    };
+    const STARTER_KEYS = {
+      javascript:"starterCodeJS", typescript:"starterCodeTS",
+      python:"starterCodePython", java:"starterCodeJava", cpp:"starterCodeCPP",
+      go:"starterCodeGo", rust:"starterCodeRust", sql:"starterCodeSQL"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // DOM helpers
+    const $ = (id) => document.getElementById(id);
+    const tabs = document.querySelectorAll(".tab");
+    const sections = {
+      overview: $("sec-overview"),
+      problems: $("sec-problems"),
+      contests: $("sec-contests"),
+      users: $("sec-users"),
+      subs: $("sec-subs"),
+      settings: $("sec-settings")
+    };
+
+    function setTab(name){
+      tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      Object.entries(sections).forEach(([k, el]) => el.classList.toggle("active", k === name));
+    }
+    tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab)));
+
+    $("btn-logout").addEventListener("click", async () => { await signOut(auth); location.href = "index.html"; });
+
+    function initials(name){ const n=(name||"U").trim(); const a=n.split(/\\s+/)[0]?.[0]||"U"; const b=n.split(/\\s+/)[1]?.[0]||""; return (a+b).toUpperCase(); }
+    function defaultAvatar(name="User"){
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26'><rect width='100%' height='100%' rx='13' fill='#0e152b'/><text x='50%' y='55%' text-anchor='middle' dominant-baseline='middle' fill='#9fb6ff' font-family='JetBrains Mono, monospace' font-size='12' font-weight='700'>${initials(name)}</text></svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+    function escapeHtml(s){ return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+    function toast(msg){ const t=document.createElement("div"); t.textContent=msg; t.style.position="fixed"; t.style.right="14px"; t.style.bottom="14px"; t.style.background="#0e152b"; t.style.border="1px solid #223056"; t.style.padding="8px 10px"; t.style.borderRadius="10px"; t.style.color="#cfe3ff"; t.style.zIndex="80"; document.body.appendChild(t); setTimeout(()=> t.remove(), 1400); }
+
+    async function isAdmin(uid){
+      try { const s = await get(dbRef(db, `admins/${uid}`)); return !!s.val(); } catch { return false; }
+    }
+
+    // Auth + Admin gate
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { location.href = "index.html"; return; }
+      if (!(await isAdmin(user.uid))) { alert("Access denied. Admins only."); location.href = "dashboard.html"; return; }
+      $("admin-chip").style.display = "inline-block";
+      // Load initial data
+      wireOverview();
+      wireProblems();
+      wireContests();
+      wireUsers();
+      wireSubs();
+      wireSettings();
+    });
+
+    // ============ OVERVIEW ============
+    async function wireOverview(){
+      try {
+        const [p, u, si, c] = await Promise.all([
+          get(dbRef(db, "problems")), get(dbRef(db, "users")),
+          get(dbRef(db, "submissions_index")), get(dbRef(db, "contests"))
+        ]);
+        $("ov-problems").textContent = p.exists() ? Object.keys(p.val()).length : 0;
+        $("ov-users").textContent = u.exists() ? Object.keys(u.val()).length : 0;
+        $("ov-subs").textContent = si.exists() ? Object.keys(si.val()).length : 0;
+        $("ov-contests").textContent = c.exists() ? Object.keys(c.val()).length : 0;
+      } catch {}
+
+      // Announcements
+      onValue(dbRef(db, "announcements"), (snap) => {
+        const list = $("ann-list");
+        if (!snap.exists()) { list.innerHTML = `<li class="muted">No announcements.</li>`; return; }
+        const arr = [];
+        snap.forEach(ch => arr.push({ id: ch.key, ...ch.val() }));
+        arr.sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+        list.innerHTML = arr.map(a => `
+          <li>
+            <div class="break">
+              <div><strong>${escapeHtml(a.text||"")}</strong></div>
+              <div class="small muted">${a.createdAt? new Date(a.createdAt).toLocaleString() : ""}</div>
+            </div>
+            <div><button data-del="${a.id}" class="btn btn-ghost small danger-text">Delete</button></div>
+          </li>
+        `).join("");
+        list.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", async () => {
+          await remove(dbRef(db, `announcements/${btn.dataset.del}`)); toast("Deleted");
+        }));
+      });
+      $("btn-ann").addEventListener("click", async () => {
+        const text = $("ann-text").value.trim(); if (!text) return;
+        const r = push(dbRef(db, "announcements"));
+        await set(r, { id:r.key, text, createdAt: Date.now(), by: auth.currentUser.uid });
+        $("ann-text").value = ""; toast("Published");
+      });
+    }
+
+    // ============ PROBLEMS ============
+    const probModal = $("prob-modal"), probClose = $("prob-close");
+    const pe = {
+      id: $("pe-id"), title: $("pe-title"), diff: $("pe-diff"), pub: $("pe-pub"),
+      desc: $("pe-desc"), input: $("pe-input"), output: $("pe-output"),
+      constraints: $("pe-constraints"), tags: $("pe-tags"), examples: $("pe-examples"),
+      chips: $("pe-lang-chips"), starters: $("pe-starters"), msg: $("pe-msg"),
+      save: $("btn-pe-save"), del: $("btn-pe-delete")
+    };
+    let editingProblem = null;
+    const problemsTbody = $("problems-tbody");
+
+    function openProbModal(){ probModal.style.display="flex"; probModal.setAttribute("aria-hidden","false"); }
+    function closeProbModal(){ probModal.style.display="none"; probModal.setAttribute("aria-hidden","true"); pe.msg.textContent=""; }
+    probClose.addEventListener("click", closeProbModal);
+
+    function renderLangChipsSelect(activeSet){
+      pe.chips.innerHTML = LANGS.map(l => `
+        <button class="chip-toggle ${activeSet.has(l)? "active":""}" data-lang="${l}">${PRETTY[l]}</button>
+      `).join("");
+      pe.chips.querySelectorAll(".chip-toggle").forEach(b => {
+        b.addEventListener("click", () => {
+          const l=b.dataset.lang;
+          b.classList.toggle("active");
+          if (b.classList.contains("active")) activeSet.add(l); else activeSet.delete(l);
+          renderStarterEditors(activeSet);
+        });
+      });
+    }
+    function renderStarterEditors(activeSet){
+      const arr = Array.from(activeSet);
+      if (!arr.length){ pe.starters.innerHTML = `<div class="muted small">Enable at least one language above.</div>`; return; }
+      pe.starters.innerHTML = arr.map(l => `
+        <div>
+          <label>${PRETTY[l]} starter</label>
+          <textarea id="starter-${l}" class="input" placeholder="${PRETTY[l]} starter code..."></textarea>
+        </div>
+      `).join("");
+      // fill existing or defaults
+      arr.forEach(l => {
+        const el = document.getElementById(`starter-${l}`);
+        el.value = (editingProblem && (editingProblem[STARTER_KEYS[l]] || "")) || STARTER[l];
+      });
+    }
+
+    function collectStarters(activeSet){
+      const payload = {};
+      activeSet.forEach(l => {
+        const el = document.getElementById(`starter-${l}`);
+        payload[STARTER_KEYS[l]] = el ? el.value : STARTER[l];
+      });
+      return payload;
+    }
+
+    function openProblemEditor(p){
+      editingProblem = p;
+      $("prob-title").textContent = p ? "Edit problem" : "New problem";
+      pe.id.value = p?.problemId || p?.id || "(auto)";
+      pe.title.value = p?.title || "";
+      pe.diff.value = String(p?.difficulty || "medium").toLowerCase();
+      pe.pub.checked = !!p?.published;
+
+      pe.desc.value = p?.description || "";
+      pe.input.value = p?.inputFormat || "";
+      pe.output.value = p?.outputFormat || "";
+      pe.constraints.value = Array.isArray(p?.constraints) ? p.constraints.join("\\n") : "";
+      pe.tags.value = Array.isArray(p?.tags) ? p.tags.join(", ") : "";
+      pe.examples.value = JSON.stringify(Array.isArray(p?.examples) ? p.examples : [], null, 2);
+
+      const active = new Set(Array.isArray(p?.languages) && p.languages.length ? p.languages : LANGS.slice(0,1));
+      renderLangChipsSelect(active);
+      renderStarterEditors(active);
+
+      pe.del.style.display = p ? "inline-block" : "none";
+      pe.msg.textContent = "Tip: Users will only see published problems.";
+      openProbModal();
+
+      pe.save.onclick = async () => {
+        try {
+          pe.msg.textContent = "Saving…";
+          const title = pe.title.value.trim();
+          const difficulty = pe.diff.value;
+          const published = pe.pub.checked;
+          const tags = pe.tags.value.split(",").map(s=>s.trim()).filter(Boolean);
+          let examples = [];
+          try { examples = JSON.parse(pe.examples.value || "[]"); } catch { throw new Error("Invalid examples JSON"); }
+          const constraints = pe.constraints.value.split("\\n").map(s=>s.trim()).filter(Boolean);
+          const languages = Array.from(pe.chips.querySelectorAll(".chip-toggle.active")).map(b=>b.dataset.lang);
+          if (!title) throw new Error("Title required");
+          if (!languages.length) throw new Error("Select at least one language");
+
+          const starters = collectStarters(new Set(languages));
+          const payload = {
+            title, difficulty, description: pe.desc.value, inputFormat: pe.input.value, outputFormat: pe.output.value,
+            constraints, tags, examples, languages, published
+          };
+          Object.assign(payload, starters);
+
+          let id = p?.problemId || p?.id;
+          if (!id){
+            const ref = push(dbRef(db, "problems"));
+            id = ref.key;
+            await set(ref, { ...payload, problemId: id, createdAt: Date.now(), createdBy: auth.currentUser.uid, generatedBy: "manual" });
+          } else {
+            await update(dbRef(db, `problems/${id}`), payload);
+          }
+          pe.msg.textContent = "Saved ✅";
+          toast("Saved");
+          await refreshProblems();
+          setTimeout(closeProbModal, 350);
+        } catch(e){
+          pe.msg.textContent = "Save failed: " + (e?.message || e);
+        }
+      };
+      pe.del.onclick = async () => {
+        if (!p) return;
+        if (!confirm("Delete this problem?")) return;
+        await remove(dbRef(db, `problems/${p.problemId || p.id}`));
+        toast("Deleted");
+        closeProbModal();
+        await refreshProblems();
+      };
+    }
+
+    async function aiGenerateProblem(){
+      if (!GEMINI_API_KEY || GEMINI_API_KEY.startsWith("YOUR_")){
+        alert("Set DEVARENA_GEMINI_KEY to use AI generation."); return;
+      }
+      const topic = prompt("Topic (e.g., arrays, BFS):", "general algorithms") || "general algorithms";
+      const difficulty = prompt("Difficulty (easy/medium/hard):", "medium") || "medium";
+      const prompt = `
+Create ONE algorithmic coding challenge.
+
+Return ONLY strict JSON:
+{
+  "title": string,
+  "difficulty": "easy" | "medium" | "hard",
+  "description": string,
+  "inputFormat": string,
+  "outputFormat": string,
+  "constraints": string[],
+  "examples": [{"input": string, "output": string, "explanation": string}],
+  "tags": string[],
+  "languages": string[],  // from: ["javascript","typescript","python","java","cpp","go","rust","sql"]
+  "starterCodeJS": string,
+  "starterCodeTS": string,
+  "starterCodePython": string,
+  "starterCodeJava": string,
+  "starterCodeCPP": string,
+  "starterCodeGo": string,
+  "starterCodeRust": string,
+  "starterCodeSQL": string
+}
+
+Guidelines:
+- Difficulty: ${difficulty}
+- Topic: ${topic}
+- Ensure I/O format and examples align.
+- Prefer 2-4 languages if not all are meaningful for the task.
+- JSON only.
+      `.trim();
+
+      try {
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(GEMINI_API_KEY), {
+          method:"POST", headers:{ "Content-Type":"application/json" },
+          body: JSON.stringify({ contents:[{role:"user", parts:[{text:prompt}]}], generationConfig:{ response_mime_type:"application/json" } })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || JSON.stringify(data));
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+        let obj = null;
+        try { obj = JSON.parse(text); }
+        catch { const s=text.indexOf("{"), e=text.lastIndexOf("}"); if (s>=0&&e>=s) obj=JSON.parse(text.slice(s,e+1)); }
+        if (!obj || !obj.title) throw new Error("Model response missing fields.");
+
+        // Normalize languages
+        let languages = Array.isArray(obj.languages) ? obj.languages.map(v => String(v).toLowerCase()) : ["javascript"];
+        languages = languages.filter(l => LANGS.includes(l));
+        if (!languages.length) languages = ["javascript"];
+
+        const ref = push(dbRef(db, "problems"));
+        const id = ref.key;
+        const payload = {
+          title: obj.title, difficulty: String(obj.difficulty||difficulty).toLowerCase(),
+          description: obj.description || "", inputFormat: obj.inputFormat || "", outputFormat: obj.outputFormat || "",
+          constraints: Array.isArray(obj.constraints)? obj.constraints : [],
+          examples: Array.isArray(obj.examples)? obj.examples : [],
+          tags: Array.isArray(obj.tags)? obj.tags : [],
+          languages,
+          published: false,
+          problemId: id, createdAt: Date.now(), createdBy: auth.currentUser.uid, generatedBy: "ai"
+        };
+        // copy starters if present
+        Object.entries(STARTER_KEYS).forEach(([lang, key]) => { if (obj[key]) payload[key] = obj[key]; });
+
+        await set(ref, payload);
+        toast("AI problem created (unpublished).");
+        await refreshProblems();
+      } catch(e) {
+        alert("AI generate failed: " + (e?.message || e));
+      }
+    }
+
+    async function refreshProblems(){
+      problemsTbody.innerHTML = `<tr><td colspan="7" class="muted">Loading…</td></tr>`;
+      const q = $("prob-q").value.trim().toLowerCase();
+      const diff = $("prob-diff").value;
+      const pub = $("prob-pub").value;
+
+      const snap = await get(dbRef(db, "problems"));
+      let rows = [];
+      if (snap.exists()) snap.forEach(ch => rows.push({ id: ch.key, ...ch.val() }));
+      rows.sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+      rows = rows.filter(r => {
+        const okQ = !q || String(r.title||"").toLowerCase().includes(q) || (Array.isArray(r.tags)&&r.tags.join(",").toLowerCase().includes(q));
+        const okD = diff === "all" || String(r.difficulty||"").toLowerCase() === diff;
+        const okP = pub === "all" || (pub === "only" ? !!r.published : !r.published);
+        return okQ && okD && okP;
+      });
+
+      if (!rows.length) { problemsTbody.innerHTML = `<tr><td colspan="7" class="muted">No problems.</td></tr>`; return; }
+      problemsTbody.innerHTML = rows.map(r => {
+        const langs = Array.isArray(r.languages)? r.languages : [];
+        return `
+          <tr>
+            <td class="break"><strong>${escapeHtml(r.title||"")}</strong></td>
+            <td>${escapeHtml(r.difficulty||"")}</td>
+            <td class="small">${(r.tags||[]).slice(0,5).map(t=> `<span class="pill">${escapeHtml(String(t))}</span>`).join(" ")}</td>
+            <td class="small">${langs.map(l=> `<span class="pill">${escapeHtml(PRETTY[l]||l)}</span>`).join(" ")}</td>
+            <td>${r.published ? `<span class="pill ok">yes</span>` : `<span class="pill no">no</span>`}</td>
+            <td class="small muted">${r.createdAt? new Date(r.createdAt).toLocaleString() : ""}</td>
+            <td>
+              <div class="row">
+                <button class="btn small" data-edit="${r.id}">Edit</button>
+                <button class="btn btn-ghost small" data-pub="${r.id}">${r.published ? "Unpublish":"Publish"}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      problemsTbody.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openProblemEditor(rows.find(x => x.id === b.dataset.edit))));
+      problemsTbody.querySelectorAll("[data-pub]").forEach(b => b.addEventListener("click", async () => {
+        const rid = b.dataset.pub; const node = rows.find(x => x.id===rid); if (!node) return;
+        await update(dbRef(db, `problems/${rid}`), { published: !node.published }); toast("Updated");
+        refreshProblems();
+      }));
+    }
+
+    function wireProblems(){
+      $("btn-prob-refresh").addEventListener("click", refreshProblems);
+      $("prob-q").addEventListener("input", () => setTimeout(refreshProblems, 250));
+      $("prob-diff").addEventListener("change", refreshProblems);
+      $("prob-pub").addEventListener("change", refreshProblems);
+      $("btn-prob-new").addEventListener("click", () => openProblemEditor(null));
+      $("btn-prob-ai").addEventListener("click", aiGenerateProblem);
+      refreshProblems();
+    }
+
+    // ============ CONTESTS ============
+    const contestsTbody = $("contests-tbody");
+    const contestModal = $("contest-modal"), contestClose = $("contest-close");
+    const ce = {
+      id: $("ce-id"), title: $("ce-title"), status: $("ce-status"), desc: $("ce-desc"),
+      start: $("ce-start"), end: $("ce-end"), pids: $("ce-pids"),
+      msg: $("ce-msg"), save: $("btn-ce-save"), del: $("btn-ce-delete")
+    };
+    let editingContest = null;
+
+    function openContestModal(){ contestModal.style.display="flex"; contestModal.setAttribute("aria-hidden","false"); }
+    function closeContestModal(){ contestModal.style.display="none"; contestModal.setAttribute("aria-hidden","true"); ce.msg.textContent=""; }
+    contestClose.addEventListener("click", closeContestModal);
+
+    function openContestEditor(c){
+      editingContest = c;
+      $("contest-title").textContent = c ? "Edit contest" : "New contest";
+      ce.id.value = c?.id || "(auto)"; ce.title.value = c?.title || ""; ce.status.value = c?.status || "upcoming";
+      ce.desc.value = c?.description || ""; ce.start.value = c?.startAt || ""; ce.end.value = c?.endAt || "";
+      ce.pids.value = (Array.isArray(c?.problemIds)? c.problemIds : []).join(",");
+      ce.del.style.display = c ? "inline-block" : "none"; ce.msg.textContent = "";
+      openContestModal();
+
+      ce.save.onclick = async () => {
+        try {
+          ce.msg.textContent = "Saving…";
+          const payload = {
+            title: ce.title.value.trim(), status: ce.status.value, description: ce.desc.value,
+            startAt: Number(ce.start.value) || null, endAt: Number(ce.end.value) || null,
+            problemIds: ce.pids.value.split(",").map(s=>s.trim()).filter(Boolean)
+          };
+          let id = c?.id;
+          if (!id) { const ref = push(dbRef(db, "contests")); id = ref.key; await set(ref, { id, ...payload, createdAt: Date.now(), createdBy: auth.currentUser.uid }); }
+          else { await update(dbRef(db, `contests/${id}`), payload); }
+          ce.msg.textContent = "Saved ✅"; toast("Saved");
+          await refreshContests();
+          setTimeout(closeContestModal, 350);
+        } catch(e){ ce.msg.textContent = "Save failed: " + (e?.message || e); }
+      };
+      ce.del.onclick = async () => {
+        if (!c) return; if (!confirm("Delete contest?")) return;
+        await remove(dbRef(db, `contests/${c.id}`)); toast("Deleted");
+        closeContestModal(); refreshContests();
+      };
+    }
+
+    async function refreshContests(){
+      contestsTbody.innerHTML = `<tr><td colspan="6" class="muted">Loading…</td></tr>`;
+      const snap = await get(dbRef(db, "contests"));
+      const rows = []; if (snap.exists()) snap.forEach(ch => rows.push({ id: ch.key, ...ch.val() }));
+      rows.sort((a,b)=> (b.startAt||0)-(a.startAt||0));
+      if (!rows.length){ contestsTbody.innerHTML = `<tr><td colspan="6" class="muted">No contests.</td></tr>`; return; }
+      contestsTbody.innerHTML = rows.map(c => `
+        <tr>
+          <td class="break">${escapeHtml(c.title||"")}</td>
+          <td>${escapeHtml(c.status||"upcoming")}</td>
+          <td class="small muted">${c.startAt? new Date(c.startAt).toLocaleString() : "-"}</td>
+          <td class="small muted">${c.endAt? new Date(c.endAt).toLocaleString() : "-"}</td>
+          <td class="small">${Array.isArray(c.problemIds)? c.problemIds.length:0}</td>
+          <td><button class="btn small" data-edit="${c.id}">Edit</button></td>
+        </tr>
+      `).join("");
+      contestsTbody.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openContestEditor(rows.find(x => x.id === b.dataset.edit))));
+    }
+
+    function wireContests(){
+      $("btn-contest-new").addEventListener("click", () => openContestEditor(null));
+      refreshContests();
+    }
+
+    // ============ USERS ============
+    function wireUsers(){
+      $("btn-user-search").addEventListener("click", searchUsers);
+    }
+    async function searchUsers(){
+      const q = $("user-q").value.trim().toLowerCase();
+      const tbody = $("users-tbody");
+      if (!q){ tbody.innerHTML = `<tr><td colspan="8" class="muted">Enter a handle, email or UID.</td></tr>`; return; }
+      let rows = [];
+
+      // try exact handle
+      let snap = await get(query(dbRef(db, "users"), orderByChild("usernameLower"), equalTo(q.replace(/^@/,""))));
+      if (snap.exists()) snap.forEach(ch => rows.push({ uid: ch.key, ...ch.val() }));
+
+      // try email
+      if (!rows.length){
+        snap = await get(query(dbRef(db, "users"), orderByChild("email"), equalTo(q)));
+        if (snap.exists()) snap.forEach(ch => rows.push({ uid: ch.key, ...ch.val() }));
+      }
+
+      // try UID
+      if (!rows.length){
+        const s = await get(dbRef(db, `users/${q}`));
+        if (s.exists()) rows.push({ uid: q, ...s.val() });
+      }
+
+      if (!rows.length){ tbody.innerHTML = `<tr><td colspan="8" class="muted">No users found.</td></tr>`; return; }
+
+      rows.sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+      tbody.innerHTML = rows.map(u => `
+        <tr>
+          <td>@${escapeHtml(u.username||"")}</td>
+          <td class="break">${escapeHtml(u.displayName||"")}</td>
+          <td>${u.xp||0}</td>
+          <td>${escapeHtml(u.rank||"")}</td>
+          <td>${u.stats?.streak||0}</td>
+          <td>${Object.keys(u.badges||{}).length}</td>
+          <td>${u.banned ? "<span class='danger-text'>Yes</span>" : "No"}</td>
+          <td><button class="btn small" data-edit="${u.uid}">Edit</button></td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => editUser(rows.find(x => x.uid === b.dataset.edit))));
+    }
+
+    function editUser(u){
+      const panel = document.createElement("div");
+      panel.className = "modal-backdrop"; panel.style.display="flex";
+      panel.innerHTML = `
+        <div class="modal">
+          <div class="modal-header">
+            <h3 class="modal-title">Edit @${escapeHtml(u.username||"")}</h3>
+            <button class="close" aria-label="Close">✕</button>
+          </div>
+          <div class="grid2">
+            <div>
+              <label>Display name</label>
+              <input id="ue-name" class="input" value="${escapeHtml(u.displayName||"")}" />
+              <label style="margin-top:8px">Bio</label>
+              <textarea id="ue-bio" class="input">${escapeHtml(u.bio||"")}</textarea>
+            </div>
+            <div>
+              <label>Primary language</label>
+              <select id="ue-lang" class="input">
+                ${["javascript","python","cpp","java","typescript","go","rust"].map(l => `<option value="${l}" ${u.primaryLang===l?"selected":""}>${escapeHtml(PRETTY[l]||l)}</option>`).join("")}
+              </select>
+              <label style="margin-top:8px">Difficulty</label>
+              <select id="ue-diff" class="input">
+                ${["easy","medium","hard"].map(d => `<option value="${d}" ${u.difficultyPref===d?"selected":""}>${d}</option>`).join("")}
+              </select>
+              <div class="row" style="gap:8px;margin-top:8px">
+                <div><label>XP</label><input id="ue-xp" class="input" type="number" value="${u.xp||0}" /></div>
+                <div><label>Rank</label><select id="ue-rank" class="input">${["Newbie","Coder","Hacker","Guru"].map(r=> `<option ${u.rank===r?"selected":""}>${r}</option>`).join("")}</select></div>
+                <div><label>Streak</label><input id="ue-streak" class="input" type="number" value="${u.stats?.streak||0}" /></div>
+              </div>
+              <label style="margin-top:8px" class="row small"><input id="ue-ban" type="checkbox" ${u.banned?"checked":""}/> <span class="muted">Banned</span></label>
+            </div>
+          </div>
+          <label style="margin-top:8px">Badges (JSON map)</label>
+          <textarea id="ue-badges" class="input">${escapeHtml(JSON.stringify(u.badges||{}, null, 2))}</textarea>
+          <div id="ue-msg" class="hint" style="margin-top:8px"></div>
+          <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px">
+            <button class="btn btn-ghost" id="ue-cancel">Cancel</button>
+            <button class="btn btn-primary" id="ue-save">Save</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(panel);
+      const close = () => { panel.remove(); };
+      panel.querySelector(".close").addEventListener("click", close);
+      panel.querySelector("#ue-cancel").addEventListener("click", close);
+      panel.addEventListener("click", (e)=> { if (e.target === panel) close(); });
+
+      panel.querySelector("#ue-save").addEventListener("click", async ()=>{
+        const msg = panel.querySelector("#ue-msg");
+        try {
+          const badges = JSON.parse(panel.querySelector("#ue-badges").value || "{}");
+          const updates = {
+            displayName: panel.querySelector("#ue-name").value.trim(),
+            bio: panel.querySelector("#ue-bio").value.trim(),
+            primaryLang: panel.querySelector("#ue-lang").value,
+            difficultyPref: panel.querySelector("#ue-diff").value,
+            xp: Number(panel.querySelector("#ue-xp").value)||0,
+            rank: panel.querySelector("#ue-rank").value,
+            badges,
+            banned: panel.querySelector("#ue-ban").checked,
+            "stats/streak": Number(panel.querySelector("#ue-streak").value)||0
+          };
+          await update(dbRef(db, `users/${u.uid}`), updates);
+          await update(dbRef(db, `leaderboard/${u.uid}`), {
+            username: u.username || u.displayName || "User",
+            xp: updates.xp,
+            solvedCount: u.stats?.solvedCount || 0,
+            rank: updates.rank,
+            updatedAt: Date.now()
+          });
+          msg.textContent = "Saved ✅"; toast("Saved");
+          setTimeout(close, 400);
+        } catch(e){
+          msg.textContent = "Save failed: " + (e?.message || e);
+        }
+      });
+    }
+
+    // ============ SUBMISSIONS ============
+    function wireSubs(){
+      onValue(query(dbRef(db, "submissions_index"), orderByChild("createdAt"), limitToLast(300)), async (snap) => {
+        const tbody = $("subs-tbody");
+        if (!snap.exists()){ tbody.innerHTML = `<tr><td colspan="7" class="muted">No submissions (index empty).</td></tr>`; return; }
+        const arr = []; snap.forEach(ch => arr.push({ id: ch.key, ...ch.val() }));
+        arr.sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+        tbody.innerHTML = await Promise.all(arr.map(async s => {
+          let title = s.problemTitle || "";
+          if (!title && s.problemId) {
+            try { const p = (await get(dbRef(db, `problems/${s.problemId}`))).val() || {}; title = p.title || ""; } catch {}
+          }
+          return `
+            <tr>
+              <td class="small muted">${s.createdAt? new Date(s.createdAt).toLocaleString() : ""}</td>
+              <td class="small">@${escapeHtml(s.username||"")}<div class="muted small">${escapeHtml(s.uid||"")}</div></td>
+              <td class="break">${escapeHtml(title||"")}</td>
+              <td>${escapeHtml(s.verdict||"")}</td>
+              <td>${s.score ?? ""}</td>
+              <td class="small">${escapeHtml(s.language||"")}</td>
+              <td><a class="btn small" href="problem.html?pid=${encodeURIComponent(s.problemId||"")}" target="_blank">Open</a></td>
+            </tr>
+          `;
+        })).then(x => x.join(""));
+      });
+    }
+
+    // ============ SETTINGS ============
+    function wireSettings(){
+      // admins list
+      onValue(dbRef(db, "admins"), (snap) => {
+        const ul = $("admins-list");
+        if (!snap.exists()) { ul.innerHTML = `<li class="muted">No admins yet.</li>`; return; }
+        const rows = []; snap.forEach(ch => rows.push({ uid: ch.key, val: ch.val() }));
+        rows.sort((a,b)=> a.uid.localeCompare(b.uid));
+        ul.innerHTML = rows.map(r => `
+          <li><div class="break">${escapeHtml(r.uid)}</div><div>${r.val? "✅": ""}</div></li>
+        `).join("");
+      });
+      $("btn-role-add").addEventListener("click", async ()=>{
+        const uid = $("role-uid").value.trim(); if (!uid) return; await set(dbRef(db, `admins/${uid}`), true); toast("Granted");
+      });
+      $("btn-role-rem").addEventListener("click", async ()=>{
+        const uid = $("role-uid").value.trim(); if (!uid) return; await remove(dbRef(db, `admins/${uid}`)); toast("Revoked");
+      });
+
+      // export
+      $("btn-export").addEventListener("click", async ()=>{
+        const node = $("export-node").value;
+        try {
+          const snap = await get(dbRef(db, node));
+          const data = snap.exists() ? snap.val() : {};
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+          const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`${node}-${Date.now()}.json`; a.click(); URL.revokeObjectURL(a.href);
+        } catch(e){ alert("Export failed: " + (e?.message || e)); }
+      });
+
+      // import
+      $("btn-import").addEventListener("click", async ()=>{
+        const node = $("import-node").value.trim();
+        const file = $("import-file").files[0];
+        const msg = $("imp-msg");
+        if (!node || !file){ msg.textContent = "Choose node and file."; return; }
+        try {
+          const text = await file.text();
+          const json = JSON.parse(text);
+          await update(dbRef(db), { [node]: json });
+          msg.textContent = "Imported ✅"; toast("Imported");
+        } catch(e){ msg.textContent = "Import failed: " + (e?.message || e); }
+      });
+    }
+
+    // Wire tab default handlers
+    $("btn-prob-new").addEventListener("click", () => openProblemEditor(null));
+    $("btn-prob-ai").addEventListener("click", aiGenerateProblem);
+  </script>
+</body>
+</html>

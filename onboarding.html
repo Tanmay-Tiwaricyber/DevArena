@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevArena — Profile Setup</title>
+  <meta name="color-scheme" content="dark" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f162e; --card:#111a33; --text:#e6f0ff; --muted:#8ea1c7;
+      --primary:#0ea5e9; --accent:#7c3aed; --border:#1d2b53; --success:#10b981; --danger:#ef4444;
+      --glow:0 0 28px rgba(14,165,233,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:rgba(10,15,30,.6);backdrop-filter:blur(6px)}
+    .brand{font-weight:700;letter-spacing:.3px;color:var(--primary);text-shadow:var(--glow)}
+    .container{max-width:900px;margin:24px auto;padding:0 16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .title{margin:0 0 8px;font-size: clamp(22px, 3.6vw, 34px)}
+    .muted{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    label{display:block;margin:10px 0 6px;color:#cfe3ff}
+    input[type="text"],select{width:100%;padding:12px;border-radius:10px;background:#0c1430;color:var(--text);border:1px solid var(--border)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .between{justify-content:space-between}
+    .btn{cursor:pointer;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:10px 14px}
+    .btn-primary{background:linear-gradient(90deg, var(--primary), var(--accent));border:0;box-shadow:var(--glow)}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .hint{font-size:12px;color:var(--muted)}
+    .error{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fecaca;padding:8px 10px;border-radius:10px;margin:10px 0;display:none}
+    .success{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:#c7f9de;padding:8px 10px;border-radius:10px;margin:10px 0;display:none}
+    .chip{border:1px solid var(--border);padding:6px 10px;border-radius:999px;background:linear-gradient(90deg, rgba(14,165,233,.08), rgba(124,58,237,.08));color:#cfe3ff;font-size:12px}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">DevArena</div>
+    <button id="btn-logout" class="btn btn-ghost">Sign out</button>
+  </nav>
+
+  <main class="container">
+    <div class="card">
+      <div class="row between">
+        <h1 class="title">Set up your profile</h1>
+        <span class="chip">Step 1 of 1</span>
+      </div>
+      <p class="muted" style="margin-top:-6px">Choose a unique handle and set your preferences.</p>
+
+      <div class="grid" style="margin-top:10px">
+        <section>
+          <label for="username">Username (unique handle)</label>
+          <input id="username" type="text" placeholder="e.g. dev_ninja" autocomplete="off" />
+          <div id="username-hint" class="hint">Allowed: 3–20 chars, letters/numbers/underscore</div>
+
+          <div class="row" style="margin-top:8px">
+            <div id="uname-status" class="hint">Handle availability will be checked automatically.</div>
+          </div>
+
+          <label for="language" style="margin-top:16px">Primary coding language</label>
+          <select id="language">
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="cpp">C++</option>
+            <option value="java">Java</option>
+            <option value="typescript">TypeScript</option>
+            <option value="go">Go</option>
+            <option value="rust">Rust</option>
+          </select>
+
+          <label for="difficulty" style="margin-top:16px">Difficulty preference</label>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+
+          <div id="msg-error" class="error"></div>
+          <div id="msg-success" class="success"></div>
+
+          <div class="row" style="margin-top:14px">
+            <button id="btn-save" class="btn btn-primary">Save profile</button>
+            <button id="btn-skip" class="btn btn-ghost" title="You can complete this later">Skip</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import { getDatabase, ref as dbRef, set, update, get, runTransaction } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // Firebase config (use your own keys)
+    const firebaseConfig = {
+  apiKey: "AIzaSyAlqKlTdqMSyoMI_G9NyfLTz4ho2fxdj3s",
+  authDomain: "sp-todo-app.firebaseapp.com",
+  databaseURL: "https://sp-todo-app-default-rtdb.firebaseio.com",
+  projectId: "sp-todo-app",
+  storageBucket: "sp-todo-app.firebasestorage.app",
+  messagingSenderId: "85243071203",
+  appId: "1:85243071203:web:3d2ebbbd35fa2599a893d6",
+  measurementId: "G-7P0JHYS36J"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+    const btnSave = $("btn-save");
+    const btnSkip = $("btn-skip");
+    const btnLogout = $("btn-logout");
+    const usernameEl = $("username");
+    const languageEl = $("language");
+    const difficultyEl = $("difficulty");
+    const msgErr = $("msg-error");
+    const msgOk = $("msg-success");
+    const unameStatus = $("uname-status");
+
+    let currentUser = null;
+    let claimedHandleKey = null;
+
+    function goto(path) { window.location.href = path; }
+    function showError(t){ msgOk.style.display = "none"; msgErr.textContent = t; msgErr.style.display = "block"; }
+    function showSuccess(t){ msgErr.style.display = "none"; msgOk.textContent = t; msgOk.style.display = "block"; }
+    const sanitizeHandle = (v) => v.replace(/[^a-zA-Z0-9_]/g, "");
+    const isValidHandle = (v) => /^[a-zA-Z0-9_]{3,20}$/.test(v);
+
+    // Auth gate + preload
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { goto("index.html"); return; }
+      currentUser = user;
+
+      // Prefill suggestion
+      const suggested = (user.displayName || (user.email || "").split("@")[0] || "coder").replace(/\s+/g,"_");
+      usernameEl.value = sanitizeHandle(suggested).toLowerCase();
+
+      // If already set up → dashboard
+      try {
+        const snap = await get(dbRef(db, `users/${user.uid}`));
+        if (snap.exists() && snap.val()?.username) { goto("dashboard.html"); return; }
+      } catch (e) { console.warn("Profile check failed:", e); }
+    });
+
+    // Logout
+    btnLogout.addEventListener("click", async () => { await signOut(auth); goto("index.html"); });
+
+    // Live username availability (best-effort; final check = transaction)
+    let unameCheckTimer = null;
+    usernameEl.addEventListener("input", () => {
+      clearTimeout(unameCheckTimer);
+      const raw = usernameEl.value.trim();
+      const clean = sanitizeHandle(raw);
+      if (raw !== clean) usernameEl.value = clean;
+      const lower = clean.toLowerCase();
+      if (!isValidHandle(lower)) {
+        unameStatus.textContent = "Handle must be 3–20 chars: letters, numbers, underscore.";
+        unameStatus.style.color = "var(--muted)"; return;
+      }
+      unameStatus.textContent = "Checking availability…";
+      unameStatus.style.color = "var(--muted)";
+      unameCheckTimer = setTimeout(async () => {
+        try {
+          const snap = await get(dbRef(db, `usernames/${lower}`));
+          if (snap.exists() && snap.val() !== currentUser?.uid) {
+            unameStatus.textContent = "Handle is taken.";
+            unameStatus.style.color = "#fca5a5";
+          } else {
+            unameStatus.textContent = "Handle is available.";
+            unameStatus.style.color = "#86efac";
+          }
+        } catch {
+          // If rules block reads, we still validate at save
+          unameStatus.textContent = "Availability will be verified on save.";
+          unameStatus.style.color = "var(--muted)";
+        }
+      }, 300);
+    });
+
+    btnSkip.addEventListener("click", () => goto("dashboard.html"));
+
+    btnSave.addEventListener("click", async () => {
+      if (!currentUser) return;
+      msgErr.style.display = "none"; msgOk.style.display = "none";
+
+      let handle = sanitizeHandle(usernameEl.value.trim());
+      const handleLower = handle.toLowerCase();
+      if (!isValidHandle(handle)) { showError("Please enter a valid handle (3–20 chars, letters/numbers/underscore)."); return; }
+
+      const primaryLang = languageEl.value;
+      const difficultyPref = difficultyEl.value;
+
+      btnSave.disabled = true; btnSave.textContent = "Saving…"; btnSave.style.opacity = .8;
+
+      // 1) Claim handle atomically
+      const unameRef = dbRef(db, `usernames/${handleLower}`);
+      try {
+        const tx = await runTransaction(unameRef, (current) => {
+          if (current === null || current === currentUser.uid) return currentUser.uid;
+          return current; // already taken
+        }, { applyLocally: false });
+
+        if (!(tx.committed && tx.snapshot.val() === currentUser.uid)) {
+          throw new Error("That handle is taken. Try another.");
+        }
+        claimedHandleKey = handleLower;
+      } catch (e) {
+        showError(e.message || "Could not claim handle. Please try again.");
+        btnSave.disabled = false; btnSave.textContent = "Save profile"; btnSave.style.opacity = 1;
+        return;
+      }
+
+      // 2) Save profile (no avatar upload)
+      try {
+        const userRef = dbRef(db, `users/${currentUser.uid}`);
+        const existing = await get(userRef);
+        const base = {
+          uid: currentUser.uid,
+          email: currentUser.email || "",
+          displayName: currentUser.displayName || handle,
+          username: handle,
+          usernameLower: handleLower,
+          primaryLang,
+          difficultyPref,
+          photoURL: currentUser.photoURL || "",
+          updatedAt: Date.now()
+        };
+
+        if (existing.exists()) {
+          await update(userRef, base);
+        } else {
+          await set(userRef, {
+            ...base,
+            createdAt: Date.now(),
+            xp: 0,
+            rank: "Newbie",
+            stats: { solvedCount: 0, attemptsCount: 0, streak: 0 },
+            badges: {}
+          });
+        }
+
+        // 3) Sync Auth displayName (photoURL unchanged)
+        try { await updateProfile(currentUser, { displayName: handle }); } catch {}
+
+        showSuccess("Profile saved. Redirecting…");
+        setTimeout(() => goto("dashboard.html"), 600);
+      } catch (e) {
+        showError("Failed to save profile. Please try again.");
+        // Best-effort release handle if we failed after claiming
+        try {
+          if (claimedHandleKey) {
+            const snap = await get(unameRef);
+            if (snap.exists() && snap.val() === currentUser.uid) {
+              await set(unameRef, null);
+            }
+          }
+        } catch {}
+      } finally {
+        btnSave.disabled = false; btnSave.textContent = "Save profile"; btnSave.style.opacity = 1;
+      }
+    });
+  </script>
+</body>
+</html>

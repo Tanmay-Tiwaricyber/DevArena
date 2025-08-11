@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevArena — Leaderboard</title>
+  <meta name="color-scheme" content="dark" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f162e; --card:#111a33; --text:#e6f0ff; --muted:#8ea1c7;
+      --primary:#0ea5e9; --accent:#7c3aed; --border:#1d2b53; --success:#10b981; --danger:#ef4444;
+      --chip:#0e152b; --glow:0 0 28px rgba(14,165,233,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+    a{color:#cfe3ff;text-decoration:none}
+    .nav{
+      display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+      border-bottom:1px solid var(--border);background:rgba(10,15,30,.6);backdrop-filter:blur(6px)
+    }
+    .brand{font-weight:700;letter-spacing:.4px;color:var(--primary);text-shadow:var(--glow)}
+    .nav-links{display:flex;gap:12px;align-items:center}
+    .nav-links a{padding:6px 10px;border:1px solid transparent;border-radius:8px;color:#cfe3ff}
+    .nav-links a:hover{border-color:#223056;background:#0d1632}
+
+    .container{max-width:1100px;margin:18px auto;padding:0 16px}
+    .title{margin:0 0 8px;font-size: clamp(22px, 3.6vw, 30px)}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+
+    .tabs{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .tab{cursor:pointer;border-radius:999px;border:1px solid #223056;background:#0e152b;color:#cfe3ff;padding:8px 12px}
+    .tab.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(14,165,233,.18) inset}
+
+    .board{margin-top:12px;border:1px solid #223056;border-radius:12px;overflow:hidden}
+    .row{display:grid;grid-template-columns: 70px 1fr 140px 120px;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #1b284f}
+    .row.header{background:#0e152b;color:#cfe3ff;font-size:12px}
+    .row:last-child{border-bottom:none}
+    .rank{font-weight:700;color:#9fb6ff}
+    .user{display:flex;gap:10px;align-items:center}
+    .avatar{
+      width:28px;height:28px;border-radius:999px;background:#0b1325;border:1px solid #223056;
+      display:inline-flex;align-items:center;justify-content:center;color:#9fb6ff;font-size:12px
+    }
+    .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:3px 8px;border:1px solid #2a3869;background:#0d142c}
+    .me{background:linear-gradient(90deg, rgba(14,165,233,.06), rgba(124,58,237,.06))}
+    .skel{position:relative;overflow:hidden;background:#0e1428;border-radius:8px}
+    .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent);animation:sh 1.2s infinite}
+    @keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+    .controls{display:flex;gap:10px;align-items:center;margin-top:10px}
+    .btn{cursor:pointer;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:8px 12px}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .empty{color:var(--muted);text-align:center;padding:12px}
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+    .me-pin{margin-top:10px;border:1px dashed #2a3869;border-radius:12px;overflow:hidden}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">DevArena</div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="problems.html">Problems</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="profile.html">Profile</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1 class="title">Leaderboard</h1>
+    <div class="tabs">
+      <button id="tab-global" class="tab active">Global</button>
+      <button id="tab-weekly" class="tab">Weekly</button>
+      <button id="tab-friends" class="tab">Friends</button>
+      <span id="tab-subtitle" class="muted small" style="margin-left:8px"></span>
+    </div>
+
+    <section class="card">
+      <div class="board">
+        <div class="row header">
+          <div>Rank</div>
+          <div>User</div>
+          <div>Points</div>
+          <div>Solved</div>
+        </div>
+        <div id="rows">
+          <div class="row"><div class="skel" style="height:18px"></div></div>
+          <div class="row"><div class="skel" style="height:18px"></div></div>
+          <div class="row"><div class="skel" style="height:18px"></div></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="muted small" id="count-label">Showing top 50</div>
+        <div class="controls">
+          <button id="btn-load-more" class="btn">Load more</button>
+          <button id="btn-refresh" class="btn-ghost">Refresh</button>
+        </div>
+      </div>
+
+      <div class="me-pin">
+        <div class="row header">
+          <div>Your position</div><div></div><div></div><div></div>
+        </div>
+        <div id="me-row" class="row">
+          <div class="muted small" style="grid-column:1/-1;text-align:center;padding:8px">Loading your stats…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import {
+      getDatabase, ref as dbRef, query, orderByChild, limitToLast, onValue, get, child
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // Replace with your Firebase project values
+    const firebaseConfig = {
+  apiKey: "AIzaSyAlqKlTdqMSyoMI_G9NyfLTz4ho2fxdj3s",
+  authDomain: "sp-todo-app.firebaseapp.com",
+  databaseURL: "https://sp-todo-app-default-rtdb.firebaseio.com",
+  projectId: "sp-todo-app",
+  storageBucket: "sp-todo-app.firebasestorage.app",
+  messagingSenderId: "85243071203",
+  appId: "1:85243071203:web:3d2ebbbd35fa2599a893d6",
+  measurementId: "G-7P0JHYS36J"
+};
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+    const rowsEl = $("rows");
+    const meRowEl = $("me-row");
+    const tabSubtitle = $("tab-subtitle");
+    const btnLoadMore = $("btn-load-more");
+    const btnRefresh = $("btn-refresh");
+    const countLabel = $("count-label");
+    const tabs = {
+      global: $("tab-global"),
+      weekly: $("tab-weekly"),
+      friends: $("tab-friends")
+    };
+
+    let currentUser = null;
+    let activeTab = "global";
+    let pageSize = 50; // increases with Load more
+    let unsub = null;
+
+    const weekKey = () => {
+      const d = new Date();
+      const year = d.getUTCFullYear();
+      // ISO week
+      const tmp = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+      const dayNum = (tmp.getUTCDay() + 6) % 7;
+      tmp.setUTCDate(tmp.getUTCDate() - dayNum + 3);
+      const firstThursday = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 4));
+      const week = 1 + Math.round(((tmp - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay()+6)%7)) / 7);
+      return `${year}-W${String(week).padStart(2,"0")}`;
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+      // profile setup check (best effort)
+      try {
+        const us = await get(dbRef(db, `users/${user.uid}`));
+        if (!us.exists() || !us.val()?.username) { window.location.href = "onboarding.html"; return; }
+      } catch {}
+      currentUser = user;
+      wireTabs();
+      loadBoard(); // default global
+      loadMeRow(); // always load your own row for pin
+    });
+
+    function wireTabs() {
+      tabs.global.addEventListener("click", () => setTab("global"));
+      tabs.weekly.addEventListener("click", () => setTab("weekly"));
+      tabs.friends.addEventListener("click", () => setTab("friends"));
+      btnLoadMore.addEventListener("click", () => { pageSize += 50; loadBoard(true); });
+      btnRefresh.addEventListener("click", () => loadBoard(true));
+    }
+
+    function setTab(tab) {
+      if (activeTab === tab) return;
+      activeTab = tab;
+      for (const k of Object.keys(tabs)) tabs[k].classList.toggle("active", k === tab);
+      pageSize = 50;
+      loadBoard();
+      // Subtitle
+      if (tab === "global") tabSubtitle.textContent = "Lifetime points";
+      else if (tab === "weekly") tabSubtitle.textContent = `This week • ${weekKey()}`;
+      else tabSubtitle.textContent = "Your friends (lifetime)";
+    }
+
+    function loadBoard(force = false) {
+      // detach previous listener
+      if (typeof unsub === "function") { unsub(); unsub = null; }
+      rowsEl.innerHTML = `
+        <div class="row"><div class="skel" style="height:18px"></div></div>
+        <div class="row"><div class="skel" style="height:18px"></div></div>
+        <div class="row"><div class="skel" style="height:18px"></div></div>
+      `;
+
+      if (activeTab === "global") loadGlobal();
+      else if (activeTab === "weekly") loadWeekly();
+      else loadFriends();
+    }
+
+    function renderBoard(list, mode) {
+      // list: [{uid, username, points, solved}]
+      if (!list.length) {
+        rowsEl.innerHTML = `<div class="empty">No data yet.</div>`;
+        countLabel.textContent = "Showing 0";
+        return;
+      }
+      // rank
+      list.sort((a,b) => (b.points||0) - (a.points||0));
+      const top = list.slice(0, pageSize);
+      rowsEl.innerHTML = top.map((r, i) => rowHtml(i+1, r)).join("");
+      // highlight me
+      const meIndex = top.findIndex(r => r.uid === currentUser?.uid);
+      if (meIndex >= 0) {
+        const row = rowsEl.querySelector(`#row-${top[meIndex].uid}`);
+        if (row) row.classList.add("me");
+      }
+      countLabel.textContent = `Showing top ${top.length}`;
+
+      btnLoadMore.style.display = list.length > top.length ? "inline-block" : "none";
+    }
+
+    function rowHtml(rank, r) {
+      const initials = (r.username || "User").slice(0,1).toUpperCase();
+      return `
+        <div id="row-${r.uid}" class="row">
+          <div class="rank">#${rank}</div>
+          <div class="user">
+            <div class="avatar">${initials}</div>
+            <div>
+              <div><strong>${escapeHtml(r.username || "User")}</strong></div>
+              <div class="muted small">${escapeHtml(r.title || r.rank || "")}</div>
+            </div>
+          </div>
+          <div><span class="pill">💠 ${r.points || 0}</span></div>
+          <div><span class="pill">✔ ${r.solved || 0}</span></div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    // Global: /leaderboard ordered by xp
+    function loadGlobal() {
+      const q = query(dbRef(db, "leaderboard"), orderByChild("xp"), limitToLast(pageSize));
+      // We want more than pageSize to know if there's more; fetch a larger slice once
+      const qAll = query(dbRef(db, "leaderboard"), orderByChild("xp"), limitToLast(1000));
+      unsub = onValue(qAll, (snap) => {
+        const list = [];
+        snap.forEach(ch => {
+          const v = ch.val() || {};
+          list.push({
+            uid: ch.key,
+            username: v.username || "User",
+            title: v.rank || "",
+            points: v.xp || 0,
+            solved: v.solvedCount || 0
+          });
+        });
+        list.sort((a,b) => b.points - a.points);
+        renderBoard(list, "global");
+        // refresh pinned row highlight
+        loadMeRow("global");
+      }, (err) => {
+        rowsEl.innerHTML = `<div class="empty">Error: ${err.message}</div>`;
+      });
+    }
+
+    // Weekly: /leaderboardWeekly/{weekKey} ordered by xpWeek
+    function loadWeekly() {
+      const wk = weekKey();
+      const path = `leaderboardWeekly/${wk}`;
+      const qAll = query(dbRef(db, path), orderByChild("xpWeek"), limitToLast(1000));
+      unsub = onValue(qAll, (snap) => {
+        if (!snap.exists()) {
+          rowsEl.innerHTML = `<div class="empty">No weekly data yet. Solve something this week!</div>`;
+          countLabel.textContent = "Showing 0";
+          btnLoadMore.style.display = "none";
+          loadMeRow("weekly"); // still show your weekly pin if any
+          return;
+        }
+        const list = [];
+        snap.forEach(ch => {
+          const v = ch.val() || {};
+          list.push({
+            uid: ch.key,
+            username: v.username || "User",
+            title: v.rank || "",
+            points: v.xpWeek || 0,
+            solved: v.solvedWeek || 0
+          });
+        });
+        list.sort((a,b) => b.points - a.points);
+        renderBoard(list, "weekly");
+        loadMeRow("weekly");
+      }, (err) => {
+        rowsEl.innerHTML = `<div class="empty">Error: ${err.message}</div>`;
+      });
+    }
+
+    // Friends: /friends/{uid} -> filter /leaderboard by these UIDs (and include me)
+    async function loadFriends() {
+      try {
+        const fs = await get(dbRef(db, `friends/${currentUser.uid}`));
+        const ids = new Set([currentUser.uid]);
+        if (fs.exists()) fs.forEach(c => { if (c.val()) ids.add(c.key); });
+        if (!ids.size) {
+          rowsEl.innerHTML = `<div class="empty">Add friends to see this board.</div>`;
+          countLabel.textContent = "Showing 0";
+          btnLoadMore.style.display = "none";
+          loadMeRow("global");
+          return;
+        }
+        // Pull all leaderboard entries once and filter (friends typically small)
+        const lb = await get(dbRef(db, "leaderboard"));
+        const list = [];
+        if (lb.exists()) {
+          lb.forEach(ch => {
+            if (!ids.has(ch.key)) return;
+            const v = ch.val() || {};
+            list.push({
+              uid: ch.key,
+              username: v.username || "User",
+              title: v.rank || "",
+              points: v.xp || 0,
+              solved: v.solvedCount || 0
+            });
+          });
+        }
+        if (!list.length) {
+          rowsEl.innerHTML = `<div class="empty">No data for your friends yet.</div>`;
+          countLabel.textContent = "Showing 0";
+          btnLoadMore.style.display = "none";
+        } else {
+          renderBoard(list, "friends");
+        }
+        loadMeRow("global");
+      } catch (e) {
+        rowsEl.innerHTML = `<div class="empty">Error: ${e.message}</div>`;
+      }
+    }
+
+    // Pinned "Your position" row
+    async function loadMeRow(mode = "global") {
+      try {
+        if (!currentUser) return;
+        if (mode === "weekly") {
+          const wk = weekKey();
+          const me = (await get(dbRef(db, `leaderboardWeekly/${wk}/${currentUser.uid}`))).val() || {};
+          renderMeRow({
+            uid: currentUser.uid,
+            username: me.username || currentUser.displayName || "You",
+            title: me.rank || "",
+            points: me.xpWeek || 0,
+            solved: me.solvedWeek || 0,
+            outside: false
+          });
+        } else {
+          const me = (await get(dbRef(db, `leaderboard/${currentUser.uid}`))).val() || {};
+          renderMeRow({
+            uid: currentUser.uid,
+            username: me.username || currentUser.displayName || "You",
+            title: me.rank || "",
+            points: me.xp || 0,
+            solved: me.solvedCount || 0,
+            outside: false
+          });
+        }
+      } catch {
+        // fallback
+        renderMeRow({
+          uid: currentUser.uid,
+          username: currentUser.displayName || "You",
+          title: "",
+          points: 0,
+          solved: 0,
+          outside: true
+        });
+      }
+    }
+
+    function renderMeRow(r) {
+      const initials = (r.username || "U").slice(0,1).toUpperCase();
+      meRowEl.innerHTML = `
+        <div class="rank">—</div>
+        <div class="user">
+          <div class="avatar">${initials}</div>
+          <div>
+            <div><strong>${escapeHtml(r.username)}</strong></div>
+            <div class="muted small">${escapeHtml(r.title || "")} ${r.outside ? "(not ranked yet)" : ""}</div>
+          </div>
+        </div>
+        <div><span class="pill">💠 ${r.points || 0}</span></div>
+        <div><span class="pill">✔ ${r.solved || 0}</span></div>
+      `;
+      meRowEl.classList.add("me");
+    }
+  </script>
+</body>
+</html>

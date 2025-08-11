@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevArena — Submissions</title>
+  <meta name="color-scheme" content="dark" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f162e; --card:#111a33; --text:#e6f0ff; --muted:#8ea1c7;
+      --primary:#0ea5e9; --accent:#7c3aed; --border:#1d2b53; --success:#10b981; --danger:#ef4444;
+      --glow:0 0 28px rgba(14,165,233,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+    a{color:#cfe3ff;text-decoration:none}
+
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:rgba(10,15,30,.6);backdrop-filter:blur(6px)}
+    .brand{font-weight:700;letter-spacing:.4px;color:var(--primary);text-shadow:var(--glow)}
+    .nav-links{display:flex;gap:12px;align-items:center}
+    .nav-links a{padding:6px 10px;border:1px solid transparent;border-radius:8px;color:#cfe3ff}
+    .nav-links a:hover{border-color:#223056;background:#0d1632}
+    .user-chip{display:flex;gap:8px;align-items:center;background:#0e152b;border:1px solid #223056;padding:6px 10px;border-radius:999px}
+    .avatar{width:26px;height:26px;border-radius:999px;object-fit:cover;background:#0c1430}
+
+    .container{max-width:1200px;margin:18px auto;padding:0 16px}
+    .header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .title{margin:0;font-size: clamp(22px, 3.6vw, 32px)}
+    .muted{color:var(--muted)}
+    .badge{border:1px solid #2a3869;border-radius:999px;padding:4px 8px;background:linear-gradient(90deg, rgba(14,165,233,.08), rgba(124,58,237,.08));font-size:12px}
+    .chip{border:1px solid #223056;border-radius:999px;padding:6px 10px;background:#0e152b;color:#cfe3ff;font-size:12px}
+    .btn{cursor:pointer;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:8px 12px}
+    .btn-primary{background:linear-gradient(90deg, var(--primary), var(--accent));border:0;box-shadow:var(--glow)}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .btn-mini{padding:6px 8px;border-radius:8px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .between{justify-content:space-between}
+
+    .card{background:#111a33;border:1px solid #1d2b53;border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+
+    .filters{display:grid;grid-template-columns: 1fr 1fr 1fr auto auto; gap:10px; align-items:end}
+    @media (max-width: 900px){ .filters{grid-template-columns:1fr 1fr} }
+    .input, select{width:100%;padding:10px;border-radius:10px;background:#0c1430;color:#e6f0ff;border:1px solid #1d2b53}
+    .small{font-size:12px}
+
+    .table-wrap{overflow:auto;border:1px solid #223056;border-radius:12px}
+    table{width:100%;border-collapse:collapse}
+    th, td{border-bottom:1px solid #1b284f;padding:10px;text-align:left;font-size:13px;vertical-align:top}
+    th{color:#9fb6ff;font-weight:600}
+    .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:3px 8px;border:1px solid #2a3869;background:#0d142c}
+    .pill.pass{border-color: rgba(16,185,129,.5); color:#c7f9de}
+    .pill.fail{border-color: rgba(239,68,68,.5); color:#fecaca}
+    .pill.diff-easy{border-color: rgba(34,197,94,.5); color:#bbf7d0}
+    .pill.diff-medium{border-color: rgba(234,179,8,.5); color:#fde68a}
+    .pill.diff-hard{border-color: rgba(239,68,68,.5); color:#fecaca}
+
+    details summary{cursor:pointer;outline:none}
+    pre.code{max-height:240px;overflow:auto;background:#0b1325;border:1px solid #223056;border-radius:10px;padding:10px;color:#dbeafe}
+
+    .skel{position:relative;overflow:hidden;background:#0e1428;border-radius:8px}
+    .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent);animation:sh 1.2s infinite}
+    @keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+    .footer-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">DevArena</div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="problems.html">Problems</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="profile.html">Profile</a>
+    </div>
+    <div class="row">
+      <div id="user-chip" class="user-chip" style="display:none">
+        <img id="user-avatar" class="avatar" alt="avatar" />
+        <span id="user-name"></span>
+      </div>
+      <button id="btn-logout" class="btn btn-ghost">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="header">
+      <div>
+        <h1 class="title">Your Submissions</h1>
+        <div class="row">
+          <span class="badge">Total: <b id="meta-total">—</b></span>
+          <span class="badge">Pass: <b id="meta-pass">—</b></span>
+          <span class="badge">Fail: <b id="meta-fail">—</b></span>
+          <span class="badge">Pass rate: <b id="meta-rate">—</b></span>
+          <span id="ctx-chip" class="chip" style="display:none"></span>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btn-export-json" class="btn">Export JSON</button>
+        <button id="btn-export-csv" class="btn">Export CSV</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:12px">
+      <div class="filters">
+        <div>
+          <label class="small muted">Search</label>
+          <input id="search" class="input" placeholder="Problem title or ID" />
+        </div>
+        <div>
+          <label class="small muted">Verdict</label>
+          <select id="f-verdict" class="input">
+            <option value="all">All</option>
+            <option value="PASS">PASS</option>
+            <option value="FAIL">FAIL</option>
+          </select>
+        </div>
+        <div>
+          <label class="small muted">Language</label>
+          <select id="f-lang" class="input">
+            <option value="all">All</option>
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="cpp">C++</option>
+            <option value="java">Java</option>
+            <option value="typescript">TypeScript</option>
+            <option value="go">Go</option>
+            <option value="rust">Rust</option>
+          </select>
+        </div>
+        <div>
+          <label class="small muted">From</label>
+          <input id="f-from" class="input" type="datetime-local" />
+        </div>
+        <div>
+          <label class="small muted">To</label>
+          <input id="f-to" class="input" type="datetime-local" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="btn-clear" class="btn btn-ghost">Clear filters</button>
+        <div class="muted small" style="margin-left:auto">Click Details to view feedback and code</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:12px">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="min-width:165px">When</th>
+              <th>Problem</th>
+              <th>Diff</th>
+              <th>Verdict</th>
+              <th>Score</th>
+              <th>Lang</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="7"><div class="skel" style="height:36px"></div></td></tr>
+            <tr><td colspan="7"><div class="skel" style="height:36px"></div></td></tr>
+            <tr><td colspan="7"><div class="skel" style="height:36px"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer-actions">
+        <div class="muted small">Showing <span id="shown-count">—</span></div>
+        <div class="row">
+          <button id="btn-load-more" class="btn">Load more</button>
+          <button id="btn-refresh" class="btn btn-ghost">Refresh</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import { getDatabase, ref as dbRef, onValue, get, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // Firebase config — replace with your project values
+    const firebaseConfig = {
+  apiKey: "AIzaSyAlqKlTdqMSyoMI_G9NyfLTz4ho2fxdj3s",
+  authDomain: "sp-todo-app.firebaseapp.com",
+  databaseURL: "https://sp-todo-app-default-rtdb.firebaseio.com",
+  projectId: "sp-todo-app",
+  storageBucket: "sp-todo-app.firebasestorage.app",
+  messagingSenderId: "85243071203",
+  appId: "1:85243071203:web:3d2ebbbd35fa2599a893d6",
+  measurementId: "G-7P0JHYS36J"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+
+    const userChip = $("user-chip");
+    const userAvatar = $("user-avatar");
+    const userName = $("user-name");
+    $("btn-logout").addEventListener("click", async () => { await signOut(auth); window.location.href = "index.html"; });
+
+    const tbody = $("tbody");
+    const shownCountEl = $("shown-count");
+
+    const metaTotal = $("meta-total");
+    const metaPass = $("meta-pass");
+    const metaFail = $("meta-fail");
+    const metaRate = $("meta-rate");
+    const ctxChip = $("ctx-chip");
+
+    const inputSearch = $("search");
+    const fVerdict = $("f-verdict");
+    const fLang = $("f-lang");
+    const fFrom = $("f-from");
+    const fTo = $("f-to");
+    $("btn-clear").addEventListener("click", clearFilters);
+    $("btn-refresh").addEventListener("click", () => loadSubs(true));
+    $("btn-load-more").addEventListener("click", () => { pageSize += 50; loadSubs(); });
+    $("btn-export-json").addEventListener("click", exportJSON);
+    $("btn-export-csv").addEventListener("click", exportCSV);
+
+    let currentUser = null;
+    let pageSize = 100;
+    let allSubs = [];    // from RTDB
+    let filtered = [];   // after filters
+    const problemCache = {};  // pid -> {title, difficulty}
+    let contestFilter = null; // {startAt, endAt} when cid present
+
+    function qparam(k){ return new URL(location.href).searchParams.get(k); }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+      currentUser = user;
+
+      // Header chip (default initials avatar if no photoURL)
+      try {
+        const uSnap = await get(dbRef(db, `users/${user.uid}`));
+        const u = uSnap.val() || {};
+        if (!u.username) { window.location.href = "onboarding.html"; return; }
+        userName.textContent = u.displayName || u.username || "You";
+        userAvatar.src = u.photoURL ? u.photoURL : defaultAvatar(u.displayName || u.username || "User");
+        userChip.style.display = "flex";
+      } catch {}
+
+      // Optional filters from URL: pid or cid
+      const pid = qparam("pid");
+      const cid = qparam("cid");
+      if (pid) {
+        inputSearch.value = pid;
+        ctxChip.style.display = "inline-block";
+        ctxChip.textContent = `Filtered: problem ${pid}`;
+      } else if (cid) {
+        ctxChip.style.display = "inline-block";
+        ctxChip.textContent = `Filtered: contest ${cid}`;
+        try {
+          const cSnap = await get(dbRef(db, `contests/${cid}`));
+          const c = cSnap.val() || {};
+          if (c.startAt || c.endAt) contestFilter = { startAt: c.startAt || null, endAt: c.endAt || null };
+        } catch {}
+      }
+
+      wireFilterHandlers();
+      loadSubs();
+    });
+
+    function wireFilterHandlers() {
+      let t;
+      inputSearch.addEventListener("input", () => { clearTimeout(t); t = setTimeout(applyFilters, 200); });
+      fVerdict.addEventListener("change", applyFilters);
+      fLang.addEventListener("change", applyFilters);
+      fFrom.addEventListener("change", applyFilters);
+      fTo.addEventListener("change", applyFilters);
+    }
+
+    function clearFilters() {
+      inputSearch.value = "";
+      fVerdict.value = "all";
+      fLang.value = "all";
+      fFrom.value = "";
+      fTo.value = "";
+      contestFilter = null;
+      ctxChip.style.display = "none";
+      applyFilters();
+    }
+
+    async function loadSubs(force = false) {
+      tbody.innerHTML = `
+        <tr><td colspan="7"><div class="skel" style="height:36px"></div></td></tr>
+        <tr><td colspan="7"><div class="skel" style="height:36px"></div></td></tr>
+        <tr><td colspan="7"><div class="skel" style="height:36px"></div></td></tr>
+      `;
+      try {
+        const qy = query(dbRef(db, `submissions/${currentUser.uid}`), orderByChild("createdAt"), limitToLast(pageSize));
+        const snap = await get(qy);
+        const rows = [];
+        if (snap.exists()) snap.forEach(ch => rows.push({ id: ch.key, ...ch.val() }));
+        rows.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+        allSubs = rows;
+
+        // Prefetch problem titles (unique PIDs)
+        const pids = Array.from(new Set(rows.map(r => r.problemId))).filter(Boolean);
+        const fetches = pids.map(async pid => {
+          if (problemCache[pid]) return;
+          try {
+            const ps = await get(dbRef(db, `problems/${pid}`));
+            const p = ps.val() || {};
+            problemCache[pid] = { title: p.title || "Problem", difficulty: String(p.difficulty || "medium").toLowerCase() };
+          } catch { problemCache[pid] = { title: "Problem", difficulty: "medium" }; }
+        });
+        await Promise.all(fetches);
+
+        applyFilters();
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">Error loading submissions: ${e.message}</td></tr>`;
+      }
+    }
+
+    function applyFilters() {
+      const q = inputSearch.value.trim().toLowerCase();
+      const verdict = fVerdict.value;
+      const lang = fLang.value;
+      const fromTs = fFrom.value ? new Date(fFrom.value).getTime() : null;
+      const toTs = fTo.value ? new Date(fTo.value).getTime() : null;
+
+      filtered = allSubs.filter(s => {
+        if (verdict !== "all" && String(s.verdict).toUpperCase() !== verdict) return false;
+        if (lang !== "all" && String(s.language || "").toLowerCase() !== lang) return false;
+        if (fromTs && (!s.createdAt || s.createdAt < fromTs)) return false;
+        if (toTs && (!s.createdAt || s.createdAt > toTs)) return false;
+        if (contestFilter) {
+          if (!inWindow(s.createdAt, contestFilter.startAt, contestFilter.endAt)) return false;
+        }
+        if (q) {
+          const prob = problemCache[s.problemId] || {};
+          const inTitle = (prob.title || "").toLowerCase().includes(q);
+          const inPid = String(s.problemId || "").toLowerCase().includes(q);
+          if (!inTitle && !inPid) return false;
+        }
+        return true;
+      });
+
+      // Summary
+      const total = filtered.length;
+      const pass = filtered.filter(s => s.verdict === "PASS").length;
+      const fail = total - pass;
+      const rate = total ? Math.round((pass / total) * 100) : 0;
+      metaTotal.textContent = String(total);
+      metaPass.textContent = String(pass);
+      metaFail.textContent = String(fail);
+      metaRate.textContent = `${rate}%`;
+
+      renderRows();
+    }
+
+    function renderRows() {
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">No submissions match your filters.</td></tr>`;
+        shownCountEl.textContent = "0";
+        return;
+      }
+      shownCountEl.textContent = String(filtered.length);
+      tbody.innerHTML = filtered.map(renderRow).join("");
+      // Wire copy buttons
+      filtered.forEach(s => {
+        const btn = document.getElementById(`copy-${s.id}`);
+        btn?.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(s.code || ""); btn.textContent = "Copied!"; setTimeout(()=> btn.textContent="Copy code", 900); }
+          catch { btn.textContent = "Copy failed"; setTimeout(()=> btn.textContent="Copy code", 900); }
+        });
+      });
+    }
+
+    function renderRow(s) {
+      const prob = problemCache[s.problemId] || { title: "Problem", difficulty: "medium" };
+      const diffPill = `diff-${prob.difficulty}`;
+      const v = (s.verdict || "FAIL").toUpperCase();
+      const vPill = v === "PASS" ? "pass" : "fail";
+      const when = s.createdAt ? new Date(s.createdAt).toLocaleString() : "-";
+      const score = (typeof s.score === "number") ? s.score : "";
+      const lang = (s.language || "").toLowerCase();
+      const passedTotal = (s.details && typeof s.details.passed === "number" && typeof s.details.total === "number")
+        ? `<span class="muted small">(${s.details.passed}/${s.details.total})</span>` : "";
+
+      const failedCases = Array.isArray(s.details?.failedCases) ? s.details.failedCases.slice(0,4) : [];
+      const fcHtml = failedCases.length
+        ? `<div class="muted small" style="margin-top:6px"><b>Failed cases (${failedCases.length})</b><ul style="margin:6px 0 0; padding-left:18px">${failedCases.map((f,i)=> `<li>#${i+1} ${escapeHtml(String(f.reason || ""))}</li>`).join("")}</ul></div>`
+        : "";
+
+      const feedback = s.feedback ? `<div class="muted small" style="margin-top:6px"><b>Feedback:</b> ${escapeHtml(String(s.feedback))}</div>` : "";
+
+      return `
+        <tr>
+          <td>${when}</td>
+          <td>
+            <div><strong>${escapeHtml(prob.title)}</strong></div>
+            <div class="muted small">${escapeHtml(String(s.problemId || ""))}</div>
+          </td>
+          <td><span class="pill ${diffPill}">${escapeHtml(prob.difficulty)}</span></td>
+          <td><span class="pill ${vPill}">${v}</span> ${passedTotal}</td>
+          <td>${score}</td>
+          <td>${escapeHtml(lang)}</td>
+          <td>
+            <div class="row">
+              <a class="btn btn-mini" href="problem.html?pid=${encodeURIComponent(s.problemId)}">Open</a>
+              <details style="margin-top:6px; width:100%">
+                <summary class="small">Details</summary>
+                ${feedback}
+                ${fcHtml}
+                <div class="row" style="margin-top:8px">
+                  <span class="small muted">Code</span>
+                  <button id="copy-${s.id}" class="btn btn-mini btn-ghost">Copy code</button>
+                </div>
+                <pre class="code"><code>${escapeHtml(s.code || "")}</code></pre>
+              </details>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    // Exporters
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(filtered, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `submissions-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function exportCSV() {
+      const cols = ["createdAt","problemId","problemTitle","difficulty","verdict","score","language"];
+      const lines = [cols.join(",")];
+      filtered.forEach(s => {
+        const prob = problemCache[s.problemId] || {};
+        const row = [
+          s.createdAt || "",
+          s.problemId || "",
+          (prob.title || "").replaceAll(",", " "),
+          prob.difficulty || "",
+          s.verdict || "",
+          (typeof s.score === "number" ? s.score : ""),
+          s.language || ""
+        ];
+        lines.push(row.map(x => `"${String(x).replaceAll('"','""')}"`).join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `submissions-${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // Helpers
+    function inWindow(ts, startAt, endAt) {
+      if (!ts) return false;
+      if (startAt && ts < startAt) return false;
+      if (endAt && ts > endAt) return false;
+      return true;
+    }
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+    function initialsFrom(name) {
+      const n = (name || "U").trim();
+      const parts = n.split(/\s+/);
+      const a = parts[0]?.[0] || "U";
+      const b = parts[1]?.[0] || "";
+      return (a + b).toUpperCase();
+    }
+    function defaultAvatar(nameOrHandle = "User") {
+      const init = initialsFrom(nameOrHandle);
+      const svg = `
+        <svg xmlns='http://www.w3.org/2000/svg' width='26' height='26'>
+          <rect width='100%' height='100%' rx='13' fill='#0e152b'/>
+          <text x='50%' y='55%' text-anchor='middle' dominant-baseline='middle'
+                fill='#9fb6ff' font-family='JetBrains Mono, monospace' font-size='12' font-weight='700'>${init}</text>
+        </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+  </script>
+</body>
+</html>

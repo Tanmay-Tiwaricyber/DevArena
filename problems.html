@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevArena — Problems</title>
+  <meta name="color-scheme" content="dark" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f162e; --card:#111a33; --text:#e6f0ff; --muted:#8ea1c7;
+      --primary:#0ea5e9; --accent:#7c3aed; --border:#1d2b53; --success:#10b981; --danger:#ef4444;
+      --tag:#2a3869; --chip:#0e152b; --glow:0 0 28px rgba(14,165,233,.35);
+      --easy:#22c55e; --medium:#eab308; --hard:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+    a{color:#cfe3ff;text-decoration:none}
+    .nav{
+      display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+      border-bottom:1px solid var(--border);background:rgba(10,15,30,.6);backdrop-filter:blur(6px)
+    }
+    .brand{font-weight:700;letter-spacing:.4px;color:var(--primary);text-shadow:var(--glow)}
+    .nav-links{display:flex;gap:12px;align-items:center}
+    .nav-links a{padding:6px 10px;border:1px solid transparent;border-radius:8px;color:#cfe3ff}
+    .nav-links a:hover{border-color:#223056;background:#0d1632}
+    .container{max-width:1200px;margin:18px auto;padding:0 16px}
+
+    .filters{display:grid;grid-template-columns: 1.2fr 1fr 0.9fr .7fr .6fr; gap:12px; align-items:end}
+    @media (max-width: 1200px){ .filters{grid-template-columns:1fr 1fr 1fr} }
+    @media (max-width: 760px){ .filters{grid-template-columns:1fr} }
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .title{margin:0 0 8px;font-size: clamp(20px, 3vw, 28px)}
+    label{display:block;margin:0 0 6px;color:#cfe3ff;font-size:13px}
+    input[type="text"], select{width:100%;padding:10px;border-radius:10px;background:#0c1430;color:var(--text);border:1px solid var(--border)}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;max-height:120px;overflow:auto;border:1px solid var(--border);background:#0c1430;border-radius:10px;padding:8px}
+    .chip{border:1px solid var(--tag);background:var(--chip);color:#cfe3ff;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
+    .chip.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(14,165,233,.2) inset}
+    .row{display:flex;gap:10px;align-items:center}
+    .between{justify-content:space-between}
+    .muted{color:var(--muted)}
+    .btn{cursor:pointer;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:8px 12px}
+    .btn-primary{background:linear-gradient(90deg, var(--primary), var(--accent));border:0;box-shadow:var(--glow)}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .count{font-size:12px;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns: repeat(3, 1fr); gap:12px; margin-top:12px}
+    @media (max-width: 1000px){ .grid{grid-template-columns:repeat(2, 1fr)} }
+    @media (max-width: 640px){ .grid{grid-template-columns:1fr} }
+    .problem-card{position:relative;padding:14px;border:1px solid #223056;background:#0e152b;border-radius:12px;cursor:pointer;transition:transform .08s ease}
+    .problem-card:hover{transform:translateY(-2px);border-color:#2c3a66}
+    .p-title{margin:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:4px 8px;border:1px solid #2a3869;background:#0d142c}
+    .pill.easy{border-color: rgba(34,197,94,.5); color:#bbf7d0}
+    .pill.medium{border-color: rgba(234,179,8,.5); color:#fde68a}
+    .pill.hard{border-color: rgba(239,68,68,.5); color:#fecaca}
+    .p-tags,.p-langs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .p-tag,.p-lang{font-size:11px;border:1px solid #2a3869;border-radius:999px;padding:3px 8px;color:#cfe3ff;background:#0b142c}
+    .meta{display:flex;gap:12px;align-items:center;margin-top:10px;color:#cfe3ff;font-size:12px}
+    .meta .dot{width:6px;height:6px;border-radius:999px;background:#2a3869}
+    .solved{color:#86efac}
+    .skel{position:relative;overflow:hidden;background:#0e1428;border-radius:10px}
+    .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent);animation:sh 1.2s infinite}
+    @keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+    .footer-actions{display:flex;justify-content:center;margin:14px 0 0}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">DevArena</div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <!-- <a href="practice.html">Practice</a> -->
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="profile.html">Profile</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="row between" style="margin:6px 0 12px">
+      <h1 class="title">Problems</h1>
+      <div class="count"><span id="shown-count">0</span> shown</div>
+    </div>
+
+    <section class="card">
+      <div class="filters">
+        <div>
+          <label>Difficulty</label>
+          <div class="row" style="flex-wrap:wrap">
+            <label class="row" style="gap:6px">
+              <input type="checkbox" id="diff-easy" checked /> <span class="pill easy">easy</span>
+            </label>
+            <label class="row" style="gap:6px">
+              <input type="checkbox" id="diff-medium" checked /> <span class="pill medium">medium</span>
+            </label>
+            <label class="row" style="gap:6px">
+              <input type="checkbox" id="diff-hard" checked /> <span class="pill hard">hard</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label>Tags</label>
+          <div id="tag-chips" class="chips" style="min-height:46px">
+            <div class="skel" style="height:28px;width:100%"></div>
+          </div>
+          <div class="muted" style="font-size:11px;margin-top:4px">Filter matches any selected tag</div>
+        </div>
+
+        <div>
+          <label>Languages</label>
+          <div id="lang-chips" class="chips" style="min-height:46px">
+            <div class="skel" style="height:28px;width:100%"></div>
+          </div>
+          <div class="muted" style="font-size:11px;margin-top:4px">Filter matches any selected language</div>
+        </div>
+
+        <div>
+          <label>Status</label>
+          <select id="status-select">
+            <option value="all">All</option>
+            <option value="unsolved">Unsolved</option>
+            <option value="solved">Solved</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Search</label>
+          <input id="search" type="text" placeholder="Title, tag, or language" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <button id="btn-clear" class="btn btn-ghost">Clear filters</button>
+        <div class="muted" style="margin-left:auto;font-size:12px">Click a card to open</div>
+      </div>
+    </section>
+
+    <section id="grid" class="grid">
+      <div class="skel" style="height:120px"></div>
+      <div class="skel" style="height:120px"></div>
+      <div class="skel" style="height:120px"></div>
+    </section>
+
+    <div class="footer-actions">
+      <button id="btn-load-more" class="btn" style="display:none">Load more</button>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import { getDatabase, ref as dbRef, onValue, get, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // Firebase config — replace with your values
+    const firebaseConfig = {
+  apiKey: "AIzaSyAlqKlTdqMSyoMI_G9NyfLTz4ho2fxdj3s",
+  authDomain: "sp-todo-app.firebaseapp.com",
+  databaseURL: "https://sp-todo-app-default-rtdb.firebaseio.com",
+  projectId: "sp-todo-app",
+  storageBucket: "sp-todo-app.firebasestorage.app",
+  messagingSenderId: "85243071203",
+  appId: "1:85243071203:web:3d2ebbbd35fa2599a893d6",
+  measurementId: "G-7P0JHYS36J"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+    const grid = $("grid");
+    const tagChips = $("tag-chips");
+    const langChips = $("lang-chips");
+    const statusSelect = $("status-select");
+    const searchInput = $("search");
+    const btnClear = $("btn-clear");
+    const btnLoadMore = $("btn-load-more");
+    const shownCountEl = $("shown-count");
+
+    const diffInputs = {
+      easy: $("diff-easy"),
+      medium: $("diff-medium"),
+      hard: $("diff-hard")
+    };
+
+    const SUPPORTED_LANGS = ["javascript","python","java","cpp","go","typescript","sql","rust"];
+    const PRETTY = {
+      javascript: "JavaScript", python: "Python", java: "Java", cpp: "C++",
+      go: "Go", typescript: "TypeScript", sql: "SQL", rust: "Rust"
+    };
+
+    const pointsFor = (d) => d === "hard" ? 40 : d === "medium" ? 20 : 10;
+
+    let currentUser = null;
+    let problems = [];              // [{problemId, ...}]
+    let tagList = [];               // [{tag, count}]
+    let langCounts = {};            // lang -> count
+    let selectedTags = new Set();   // Set<string>
+    let selectedLangs = new Set();  // Set<string>
+    let attemptsMap = {};           // pid -> attempts by current user
+    let solvedSet = new Set();      // Set<pid>
+    let pageSize = 24;
+    let filtered = [];
+    let renderedCount = 0;
+
+    function goto(url) { window.location.href = url; }
+
+    // Auth + profile check
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { goto("index.html"); return; }
+      currentUser = user;
+      // Ensure profile setup done
+      try {
+        const snap = await get(dbRef(db, `users/${user.uid}`));
+        if (!snap.exists() || !snap.val()?.username) { goto("onboarding.html"); return; }
+      } catch (e) { /* ignore */ }
+
+      // Load user submissions (for attempts & solved)
+      loadUserSubmissions(user.uid);
+      // Load problems
+      loadProblems();
+    });
+
+    function loadUserSubmissions(uid) {
+      const qy = query(dbRef(db, `submissions/${uid}`), orderByChild("createdAt"), limitToLast(1000));
+      onValue(qy, (snap) => {
+        attemptsMap = {};
+        solvedSet = new Set();
+        if (snap.exists()) {
+          snap.forEach(ch => {
+            const s = ch.val();
+            const pid = s.problemId;
+            if (!pid) return;
+            attemptsMap[pid] = (attemptsMap[pid] || 0) + 1;
+            if (s.verdict === "PASS") solvedSet.add(pid);
+          });
+        }
+        applyFilters(); // re-filter when submissions change
+      });
+    }
+
+    function loadProblems() {
+      const qy = query(dbRef(db, "problems"), orderByChild("createdAt"), limitToLast(800));
+      onValue(qy, (snap) => {
+        problems = [];
+        if (snap.exists()) {
+          snap.forEach(ch => {
+            problems.push({ problemId: ch.key, ...ch.val() });
+          });
+          // newest first
+          problems.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        buildTags();
+        buildLangs();
+        renderTagChips();
+        renderLangChips();
+        applyFilters();
+      }, (err) => {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1">Error loading problems: ${err.message}</div>`;
+      });
+    }
+
+    function detectLanguages(p) {
+      // Preferred explicit list
+      if (Array.isArray(p.languages) && p.languages.length) {
+        return p.languages.map(normalizeLang).filter(Boolean);
+      }
+      // Infer from starterCode fields if present
+      const found = new Set();
+      const keyMap = [
+        ["starterCodeJS","javascript"],
+        ["starterCodePython","python"],
+        ["starterCodeJava","java"],
+        ["starterCodeCPP","cpp"], ["starterCodeCpP","cpp"], ["starterCodeCxx","cpp"],
+        ["starterCodeGo","go"],
+        ["starterCodeTS","typescript"], ["starterCodeTypeScript","typescript"],
+        ["starterCodeSQL","sql"],
+        ["starterCodeRust","rust"]
+      ];
+      keyMap.forEach(([k, lang]) => { if (p[k]) found.add(lang); });
+      if (found.size) return Array.from(found);
+      // Fallback to JS if unknown
+      return ["javascript"];
+    }
+
+    function normalizeLang(s) {
+      const v = String(s || "").toLowerCase();
+      if (v === "js" || v === "node" || v === "nodejs") return "javascript";
+      if (v === "ts") return "typescript";
+      if (v === "c++" || v === "cpp" || v === "cxx") return "cpp";
+      return SUPPORTED_LANGS.includes(v) ? v : null;
+    }
+
+    function buildTags() {
+      const map = {};
+      for (const p of problems) {
+        const tags = Array.isArray(p.tags) ? p.tags : [];
+        for (const t of tags) {
+          const key = String(t).trim().toLowerCase();
+          if (!key) continue;
+          map[key] = (map[key] || 0) + 1;
+        }
+      }
+      tagList = Object.entries(map)
+        .map(([tag, count]) => ({ tag, count }))
+        .sort((a,b) => b.count - a.count)
+        .slice(0, 60); // cap UI
+    }
+
+    function buildLangs() {
+      langCounts = {};
+      for (const p of problems) {
+        const langs = detectLanguages(p);
+        langs.forEach(l => { langCounts[l] = (langCounts[l] || 0) + 1; });
+      }
+    }
+
+    function renderTagChips() {
+      if (!tagList.length) {
+        tagChips.innerHTML = `<span class="muted" style="font-size:12px">No tags yet.</span>`;
+        return;
+      }
+      tagChips.innerHTML = tagList.map(t =>
+        `<button class="chip${selectedTags.has(t.tag) ? " active":""}" data-tag="${t.tag}">${t.tag} <span class="muted">(${t.count})</span></button>`
+      ).join("");
+      tagChips.querySelectorAll(".chip").forEach(el => {
+        el.addEventListener("click", () => {
+          const tag = el.getAttribute("data-tag");
+          if (selectedTags.has(tag)) selectedTags.delete(tag); else selectedTags.add(tag);
+          el.classList.toggle("active");
+          applyFilters();
+        });
+      });
+    }
+
+    function renderLangChips() {
+      // Always show standard list; show counts if present
+      const items = SUPPORTED_LANGS.map(l => {
+        const count = langCounts[l] || 0;
+        const active = selectedLangs.has(l) ? " active" : "";
+        return `<button class="chip${active}" data-lang="${l}">${PRETTY[l]} <span class="muted">(${count})</span></button>`;
+      }).join("");
+      langChips.innerHTML = items;
+      langChips.querySelectorAll(".chip").forEach(el => {
+        el.addEventListener("click", () => {
+          const lang = el.getAttribute("data-lang");
+          if (selectedLangs.has(lang)) selectedLangs.delete(lang); else selectedLangs.add(lang);
+          el.classList.toggle("active");
+          applyFilters();
+        });
+      });
+    }
+
+    function getActiveDiffs() {
+      const act = [];
+      for (const d of ["easy","medium","hard"]) {
+        if (diffInputs[d].checked) act.push(d);
+      }
+      if (act.length === 0) return ["easy","medium","hard"];
+      return act;
+    }
+
+    function matchesFilters(p) {
+      const diffs = getActiveDiffs();
+      const d = (String(p.difficulty || "medium")).toLowerCase();
+      if (!diffs.includes(d)) return false;
+
+      // Status filter based on your own solves
+      const status = statusSelect.value;
+      const pid = p.problemId;
+      if (status === "solved" && !solvedSet.has(pid)) return false;
+      if (status === "unsolved" && solvedSet.has(pid)) return false;
+
+      // Tags
+      if (selectedTags.size) {
+        const tags = (Array.isArray(p.tags) ? p.tags : []).map(t => String(t).toLowerCase());
+        let ok = false;
+        for (const tg of selectedTags) { if (tags.includes(tg)) { ok = true; break; } }
+        if (!ok) return false;
+      }
+
+      // Languages
+      if (selectedLangs.size) {
+        const langs = detectLanguages(p);
+        let ok = false;
+        for (const want of selectedLangs) { if (langs.includes(want)) { ok = true; break; } }
+        if (!ok) return false;
+      }
+
+      // Search across title, tags, languages
+      const q = searchInput.value.trim().toLowerCase();
+      if (q) {
+        const inTitle = String(p.title || "").toLowerCase().includes(q);
+        const inTags = (Array.isArray(p.tags) ? p.tags : []).some(t => String(t).toLowerCase().includes(q));
+        const inLangs = detectLanguages(p).some(l => PRETTY[l].toLowerCase().includes(q) || l.includes(q));
+        if (!inTitle && !inTags && !inLangs) return false;
+      }
+
+      return true;
+    }
+
+    function applyFilters() {
+      filtered = problems.filter(matchesFilters);
+      renderedCount = 0;
+      grid.innerHTML = "";
+      renderNextPage();
+      shownCountEl.textContent = `${filtered.length}`;
+      btnLoadMore.style.display = filtered.length > renderedCount ? "inline-block" : "none";
+    }
+
+    function renderNextPage() {
+      const slice = filtered.slice(renderedCount, renderedCount + pageSize);
+      if (!slice.length && renderedCount === 0) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center">No problems match your filters.</div>`;
+        btnLoadMore.style.display = "none";
+        return;
+      }
+      const html = slice.map(renderCard).join("");
+      const temp = document.createElement("div");
+      temp.innerHTML = html;
+      while (temp.firstChild) {
+        const node = temp.firstChild;
+        temp.removeChild(node);
+        grid.appendChild(node);
+      }
+      // Click handlers
+      slice.forEach(p => {
+        const el = document.getElementById(`p-${p.problemId}`);
+        el?.addEventListener("click", () => goto(`problem.html?pid=${encodeURIComponent(p.problemId)}`));
+      });
+      renderedCount += slice.length;
+      btnLoadMore.style.display = filtered.length > renderedCount ? "inline-block" : "none";
+    }
+
+    btnLoadMore.addEventListener("click", renderNextPage);
+
+    function renderCard(p) {
+      const d = (p.difficulty || "medium").toLowerCase();
+      const tags = (Array.isArray(p.tags) ? p.tags : []).slice(0,6);
+      const pid = p.problemId;
+      const attempts = attemptsMap[pid] || 0;
+      const solved = solvedSet.has(pid);
+      const points = pointsFor(d);
+      const langs = detectLanguages(p).slice(0, 6);
+
+      return `
+        <div id="p-${pid}" class="problem-card">
+          <div class="row between">
+            <h3 class="p-title" title="${escapeHtml(p.title || "Untitled")}">${escapeHtml(p.title || "Untitled")}</h3>
+            <span class="pill ${d}">${d}</span>
+          </div>
+          <div class="p-langs" title="Supported languages">
+            ${langs.map(l => `<span class="p-lang">${escapeHtml(PRETTY[l] || l)}</span>`).join("")}
+          </div>
+          <div class="p-tags">
+            ${tags.map(t => `<span class="p-tag">${escapeHtml(String(t))}</span>`).join("")}
+          </div>
+          <div class="meta">
+            <span>💠 ${points} pts</span>
+            <span class="dot"></span>
+            <span>📝 ${attempts} attempts</span>
+            <span class="dot"></span>
+            <span class="${solved ? "solved": ""}">${solved ? "✔ Solved" : "❍ Unsolved"}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // Events
+    for (const d of ["easy","medium","hard"]) diffInputs[d].addEventListener("change", applyFilters);
+    statusSelect.addEventListener("change", applyFilters);
+
+    let searchTimer = null;
+    searchInput.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(applyFilters, 200);
+    });
+
+    btnClear.addEventListener("click", () => {
+      // Reset filters
+      diffInputs.easy.checked = diffInputs.medium.checked = diffInputs.hard.checked = true;
+      statusSelect.value = "all";
+      searchInput.value = "";
+      selectedTags.clear();
+      selectedLangs.clear();
+      renderTagChips();
+      renderLangChips();
+      applyFilters();
+    });
+  </script>
+</body>
+</html>

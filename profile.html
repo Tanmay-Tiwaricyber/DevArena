@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevArena — Profile</title>
+  <meta name="color-scheme" content="dark" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f162e; --card:#111a33; --text:#e6f0ff; --muted:#8ea1c7;
+      --primary:#0ea5e9; --accent:#7c3aed; --border:#1d2b53; --success:#10b981; --danger:#ef4444;
+      --chip:#0e152b; --tag:#2a3869; --glow:0 0 28px rgba(14,165,233,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+    a{color:#cfe3ff;text-decoration:none}
+    img{display:block;max-width:100%}
+    button{font:inherit}
+
+    /* NAV */
+    .nav{
+      position:sticky; top:0; z-index:10;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 20px; border-bottom:1px solid var(--border);
+      background:rgba(10,15,30,.6); backdrop-filter: blur(6px);
+    }
+    .brand{font-weight:700; letter-spacing:.4px; color:var(--primary); text-shadow:var(--glow)}
+    .nav-links{display:flex; gap:12px; flex-wrap:wrap}
+    .nav-links a{padding:6px 10px; border:1px solid transparent; border-radius:8px; color:#cfe3ff}
+    .nav-links a:hover{border-color:#223056; background:#0d1632}
+    .nav-actions{display:flex; gap:8px; flex-wrap:wrap}
+
+    /* LAYOUT */
+    .container{max-width:1100px; margin:18px auto; padding:0 16px}
+    .grid{display:grid; grid-template-columns: 1.25fr .75fr; gap:16px}
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+
+    /* CARDS */
+    .card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .title{margin:0 0 8px; font-size: clamp(22px, 3.6vw, 30px)}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+    .between{justify-content:space-between}
+
+    /* PROFILE HEADER */
+    .header{display:grid; grid-template-columns: 96px 1fr; gap:16px; align-items:flex-start}
+    .avatar{width:96px; height:96px; border-radius:12px; object-fit:cover; background:#0c1430; border:1px solid var(--border)}
+    .handle{color:#9fb6ff}
+    .chip{border:1px solid #223056; border-radius:999px; padding:6px 10px; background:var(--chip); color:#cfe3ff; font-size:12px}
+    .btn{cursor:pointer; border-radius:10px; border:1px solid var(--border); background:var(--panel); color:var(--text); padding:8px 12px}
+    .btn-ghost{background:transparent; color:var(--muted)}
+    .btn-primary{background:linear-gradient(90deg, var(--primary), var(--accent)); border:0; box-shadow:var(--glow)}
+
+    /* STATS */
+    .stats{display:grid; gap:10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-top:10px}
+    .stat{background:#0e152b; border:1px solid #223056; border-radius:12px; padding:12px; min-height:76px}
+    .stat .label{font-size:12px; color:var(--muted)}
+    .stat .value{font-size:22px; margin-top:6px; line-height:1}
+
+    /* PROGRESS */
+    .progress{height:10px; background:#0d142c; border:1px solid #223056; border-radius:999px; overflow:hidden}
+    .progress > div{height:100%; background:linear-gradient(90deg, var(--primary), var(--accent)); width:0%}
+
+    /* BADGES */
+    .badges-grid{display:grid; gap:10px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr))}
+    .badge{
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+      padding:12px; border:1px solid #223056; background:#0e152b; border-radius:12px; min-height:90px; position:relative; text-align:center
+    }
+    .badge.locked{opacity:.55; filter:grayscale(.3)}
+    .badge .emoji{font-size:24px}
+    .badge .name{font-size:12px}
+    .badge .tooltip{
+      position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+      background:#0b1325; border:1px solid #223056; border-radius:8px; padding:6px 8px; font-size:11px; color:#cfe3ff;
+      opacity:0; pointer-events:none; transition:opacity .12s; white-space:nowrap
+    }
+    .badge:hover .tooltip{opacity:1}
+
+    /* LIST */
+    .list{list-style:none; margin:0; padding:0}
+    .list li{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid #1b284f}
+    .pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; border-radius:999px; padding:3px 8px; border:1px solid #2a3869; background:#0d142c}
+    .pill.pass{border-color: rgba(16,185,129,.5); color:#c7f9de}
+    .pill.fail{border-color: rgba(239,68,68,.5); color:#fecaca}
+    .time{color:#9fb6ff; font-size:12px}
+    .skel{position:relative; overflow:hidden; background:#0e1428; border-radius:10px}
+    .skel::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent); animation:sh 1.2s infinite}
+    @keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+    /* TYPO SAFETY */
+    .break{word-break:break-word; overflow-wrap:anywhere}
+
+    /* MODAL (Edit) */
+    .modal-backdrop{
+      position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; z-index:20;
+      align-items:center; justify-content:center; padding:16px
+    }
+    .modal{width:min(720px, 100%); background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px}
+    .modal-header{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .modal-title{margin:0; font-size:20px}
+    .close{border:none; background:transparent; color:var(--muted); cursor:pointer; font-size:20px; padding:6px 8px}
+    .form-grid{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
+    @media (max-width: 680px){ .form-grid{grid-template-columns:1fr} }
+    label{display:block; margin:10px 0 6px; color:#cfe3ff}
+    input[type="text"], select, textarea{
+      width:100%; padding:10px; border-radius:10px; background:#0c1430; color:var(--text); border:1px solid var(--border)
+    }
+    textarea{min-height:100px; resize:vertical}
+    .form-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">DevArena</div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="problems.html">Problems</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="profile.html">Profile</a>
+    </div>
+    <div class="nav-actions">
+      <button id="btn-copy" class="btn btn-ghost small">Copy link</button>
+      <button id="btn-logout" class="btn btn-ghost">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Left: profile + stats -->
+      <section class="card">
+        <div class="header">
+          <img id="avatar" class="avatar" alt="Profile picture" />
+          <div class="break">
+            <h1 id="name" class="title skel" style="height:28px; max-width:100%"></h1>
+            <div class="row" style="gap:8px">
+              <span id="handle" class="handle skel" style="height:18px; max-width:100%"></span>
+              <span id="pref" class="chip skel" style="height:26px"></span>
+            </div>
+            <p id="bio" class="muted break" style="margin:8px 0 0"></p>
+            <div class="row" style="margin-top:10px">
+              <button id="btn-edit" class="btn">Edit profile</button>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin:16px 0 8px">Stats</h3>
+        <div class="stats">
+          <div class="stat"><div class="label">Problems Solved</div><div id="stat-solved" class="value skel" style="height:26px"></div></div>
+          <div class="stat"><div class="label">Points</div><div id="stat-xp" class="value skel" style="height:26px"></div></div>
+          <div class="stat"><div class="label">Rank</div><div id="stat-rank" class="value skel" style="height:26px"></div></div>
+          <div class="stat"><div class="label">Streak</div><div id="stat-streak" class="value skel" style="height:26px"></div></div>
+          <div class="stat"><div class="label">Attempts</div><div id="stat-attempts" class="value skel" style="height:26px"></div></div>
+          <div class="stat"><div class="label">Pass Rate</div><div id="stat-passrate" class="value skel" style="height:26px"></div></div>
+        </div>
+
+        <div class="row between" style="margin-top:12px">
+          <div class="small muted">Progress to next rank: <span id="next-rank-label"></span></div>
+          <div class="small muted">Joined: <span id="joined"></span></div>
+        </div>
+        <div class="progress" style="margin-top:6px"><div id="progress-bar" style="width:0%"></div></div>
+      </section>
+
+      <!-- Right: Badges -->
+      <section class="card">
+        <div class="row between">
+          <h2 style="margin:0">Badges</h2>
+          <div class="small muted"><span id="badge-count">0</span> earned</div>
+        </div>
+        <div id="badges" class="badges-grid" style="margin-top:10px">
+          <div class="skel" style="height:90px"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Recent activity -->
+    <section class="card" style="margin-top:16px">
+      <div class="row between">
+        <h2 style="margin:0">Recent Activity</h2>
+        <a class="btn small" href="submissions.html">View all</a>
+      </div>
+      <ul id="activity" class="list" style="margin-top:8px"><li class="muted">Loading…</li></ul>
+    </section>
+  </main>
+
+  <!-- Edit modal -->
+  <div id="modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Edit profile</h3>
+        <button id="modal-close" class="close" aria-label="Close">✕</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="edit-name">Display name</label>
+          <input id="edit-name" type="text" placeholder="Your name" />
+        </div>
+        <div>
+          <label for="edit-handle">Handle</label>
+          <input id="edit-handle" type="text" disabled />
+          <div class="small muted">Handle is fixed</div>
+        </div>
+        <div style="grid-column:1/-1">
+          <label for="edit-bio">Bio</label>
+          <textarea id="edit-bio" placeholder="Short bio"></textarea>
+        </div>
+        <div>
+          <label for="edit-lang">Primary language</label>
+          <select id="edit-lang">
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="cpp">C++</option>
+            <option value="java">Java</option>
+            <option value="typescript">TypeScript</option>
+            <option value="go">Go</option>
+            <option value="rust">Rust</option>
+          </select>
+        </div>
+        <div>
+          <label for="edit-diff">Difficulty</label>
+          <select id="edit-diff">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+      <div id="edit-msg" class="small muted" style="margin-top:8px"></div>
+      <div class="form-actions">
+        <button id="btn-cancel" class="btn btn-ghost">Cancel</button>
+        <button id="btn-save" class="btn btn-primary">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import { getDatabase, ref as dbRef, get, onValue, update, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // Firebase config — replace with your project values
+    const firebaseConfig = {
+  apiKey: "AIzaSyAlqKlTdqMSyoMI_G9NyfLTz4ho2fxdj3s",
+  authDomain: "sp-todo-app.firebaseapp.com",
+  databaseURL: "https://sp-todo-app-default-rtdb.firebaseio.com",
+  projectId: "sp-todo-app",
+  storageBucket: "sp-todo-app.firebasestorage.app",
+  messagingSenderId: "85243071203",
+  appId: "1:85243071203:web:3d2ebbbd35fa2599a893d6",
+  measurementId: "G-7P0JHYS36J"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+
+    // NAV actions
+    $("btn-logout").addEventListener("click", async () => { await signOut(auth); location.href = "index.html"; });
+    $("btn-copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(location.href); toast("Link copied ✅"); }
+      catch { toast("Copy failed"); }
+    });
+
+    // Elements
+    const avatar = $("avatar"), nameEl = $("name"), handleEl = $("handle"), prefEl = $("pref"), bioEl = $("bio");
+    const statSolved = $("stat-solved"), statXP = $("stat-xp"), statRank = $("stat-rank"), statStreak = $("stat-streak"), statAttempts = $("stat-attempts"), statPassRate = $("stat-passrate");
+    const nextRankLabel = $("next-rank-label"), joinedEl = $("joined"), progressBar = $("progress-bar");
+    const badgesWrap = $("badges"), badgeCountEl = $("badge-count"), activityEl = $("activity");
+    const btnEdit = $("btn-edit");
+
+    // Modal refs
+    const modal = $("modal"), modalClose = $("modal-close"), btnSave = $("btn-save"), btnCancel = $("btn-cancel");
+    const editName = $("edit-name"), editHandle = $("edit-handle"), editBio = $("edit-bio"), editLang = $("edit-lang"), editDiff = $("edit-diff"), editMsg = $("edit-msg");
+
+    const BADGE_CATALOG = [
+      { id: "first_solve", name: "First Solve", emoji: "🥇", criteria: "Solve your first problem" },
+      { id: "ten_solved", name: "Algorithm Apprentice", emoji: "🔟", criteria: "Solve 10 problems" },
+      { id: "streak_3", name: "3-day Streak", emoji: "🔥", criteria: "Solve on 3 consecutive days" },
+      { id: "streak_7", name: "7-day Streak", emoji: "🔥🔥", criteria: "Solve on 7 consecutive days" },
+      { id: "xp_500", name: "Coder", emoji: "💼", criteria: "Reach 500 XP" },
+      { id: "xp_1000", name: "Hacker", emoji: "🧠", criteria: "Reach 1000 XP" },
+      { id: "xp_2000", name: "Guru", emoji: "🧘", criteria: "Reach 2000 XP" }
+    ];
+
+    // Utils
+    function toast(msg){ const t=document.createElement("div"); t.textContent=msg; t.style.position="fixed"; t.style.right="14px"; t.style.bottom="14px"; t.style.background="#0e152b"; t.style.border="1px solid #223056"; t.style.padding="8px 10px"; t.style.borderRadius="10px"; t.style.color="#cfe3ff"; t.style.zIndex="50"; document.body.appendChild(t); setTimeout(()=> t.remove(), 1400); }
+    function initialsFrom(name){ const n=(name||"U").trim(); const a=n.split(/\s+/)[0]?.[0]||"U"; const b=n.split(/\s+/)[1]?.[0]||""; return (a+b).toUpperCase(); }
+    function defaultAvatar(nameOrHandle="User"){ const init = initialsFrom(nameOrHandle); const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><rect width='100%' height='100%' rx='12' fill='#0e152b'/><text x='50%' y='55%' text-anchor='middle' dominant-baseline='middle' fill='#9fb6ff' font-family='JetBrains Mono, monospace' font-size='38' font-weight='700'>${init}</text></svg>`; return "data:image/svg+xml;utf8," + encodeURIComponent(svg); }
+    function computeRank(xp){ if (xp>=2000) return "Guru"; if (xp>=1000) return "Hacker"; if (xp>=500) return "Coder"; return "Newbie"; }
+    function rankProgress(xp){ if (xp>=2000) return {current:"Guru", next:null, progress:1, remaining:0}; if (xp>=1000) return {current:"Hacker", next:"Guru", progress:(xp-1000)/1000, remaining:2000-xp}; if (xp>=500) return {current:"Coder", next:"Hacker", progress:(xp-500)/500, remaining:1000-xp}; return {current:"Newbie", next:"Coder", progress: xp/500, remaining: 500-xp}; }
+    function timeAgo(ts){ if(!ts) return "-"; const s=Math.floor((Date.now()-ts)/1000); if(s<60) return `${s}s ago`; const m=Math.floor(s/60); if(m<60) return `${m}m ago`; const h=Math.floor(m/60); if(h<24) return `${h}h ago`; const d=Math.floor(h/24); if(d<7) return `${d}d ago`; const w=Math.floor(d/7); return `${w}w ago`; }
+    function escapeHtml(s){ return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+
+    // Modal control
+    function openModal(){ modal.style.display="flex"; modal.setAttribute("aria-hidden","false"); }
+    function closeModal(){ modal.style.display="none"; modal.setAttribute("aria-hidden","true"); editMsg.textContent=""; }
+    modalClose.addEventListener("click", closeModal);
+    btnCancel.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e)=> { if (e.target === modal) closeModal(); });
+
+    // App state
+    let currentUser = null;
+    let currentProfile = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { location.href = "index.html"; return; }
+
+      try {
+        const snap = await get(dbRef(db, `users/${user.uid}`));
+        const u = snap.val();
+        if (!u?.username) { location.href = "onboarding.html"; return; }
+        currentUser = user; currentProfile = u;
+
+        renderHeader(u);
+        renderStats(u);
+        renderBadges(u);
+        loadRecentActivity(user.uid);
+
+        onValue(dbRef(db, `users/${user.uid}`), (s) => {
+          const live = s.val() || u;
+          currentProfile = live;
+          renderStats(live);
+          renderBadges(live);
+        });
+
+        btnEdit.addEventListener("click", () => {
+          editName.value = currentProfile.displayName || currentProfile.username || "";
+          editHandle.value = currentProfile.username || "";
+          editBio.value = currentProfile.bio || "";
+          editLang.value = currentProfile.primaryLang || "javascript";
+          editDiff.value = currentProfile.difficultyPref || "medium";
+          openModal();
+        });
+
+        btnSave.addEventListener("click", saveEdit);
+      } catch (e) {
+        toast("Failed to load profile");
+      }
+    });
+
+    function renderHeader(u){
+      const dn = u.displayName || u.username || "User";
+      avatar.src = u.photoURL ? u.photoURL : defaultAvatar(dn);
+
+      nameEl.classList.remove("skel"); nameEl.textContent = dn;
+      handleEl.classList.remove("skel"); handleEl.textContent = u.username ? `@${u.username}` : "";
+      prefEl.classList.remove("skel");
+      const lang = (u.primaryLang || "javascript").toUpperCase();
+      const diff = (u.difficultyPref || "medium");
+      prefEl.textContent = `${lang} • ${diff}`;
+
+      bioEl.textContent = u.bio || "";
+      joinedEl.textContent = u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "-";
+    }
+
+    function renderStats(u){
+      const xp = u.xp || 0, solved = u.stats?.solvedCount || 0, attempts = u.stats?.attemptsCount || 0, streak = u.stats?.streak || 0;
+      const passRate = attempts ? Math.round((solved/attempts)*100) : 0;
+
+      statSolved.textContent = `${solved}`; statSolved.classList.remove("skel");
+      statXP.textContent = `${xp}`; statXP.classList.remove("skel");
+      statRank.textContent = u.rank || computeRank(xp); statRank.classList.remove("skel");
+      statStreak.textContent = `${streak} 🔥`; statStreak.classList.remove("skel");
+      statAttempts.textContent = `${attempts}`; statAttempts.classList.remove("skel");
+      statPassRate.textContent = `${passRate}%`; statPassRate.classList.remove("skel");
+
+      const info = rankProgress(xp);
+      nextRankLabel.textContent = info.next ? `${info.next} • ${info.remaining} XP left` : "Max rank";
+      progressBar.style.width = `${Math.round(info.progress*100)}%`;
+    }
+
+    function renderBadges(u){
+      const owned = u.badges || {};
+      const derived = { ...owned };
+      const xp = u.xp || 0, streak = u.stats?.streak || 0;
+      if (xp >= 500) derived.xp_500 = true;
+      if (xp >= 1000) derived.xp_1000 = true;
+      if (xp >= 2000) derived.xp_2000 = true;
+      if (streak >= 3) derived.streak_3 = true;
+      if (streak >= 7) derived.streak_7 = true;
+
+      const html = BADGE_CATALOG.map(b => {
+        const unlocked = !!derived[b.id];
+        return `
+          <div class="badge ${unlocked ? "" : "locked"}" title="${escapeHtml(b.criteria)}">
+            <div class="emoji">${b.emoji}</div>
+            <div class="name">${escapeHtml(b.name)}</div>
+            <div class="tooltip">Criteria: ${escapeHtml(b.criteria)}</div>
+          </div>
+        `;
+      }).join("");
+      badgesWrap.innerHTML = html;
+
+      const count = BADGE_CATALOG.filter(b => derived[b.id]).length;
+      badgeCountEl.textContent = String(count);
+    }
+
+    async function loadRecentActivity(uid){
+      const qy = query(dbRef(db, `submissions/${uid}`), orderByChild("createdAt"), limitToLast(25));
+      onValue(qy, async (snap) => {
+        if (!snap.exists()) { activityEl.innerHTML = `<li class="muted">No activity yet.</li>`; return; }
+        const rows = [];
+        snap.forEach(ch => rows.push({ id: ch.key, ...ch.val() }));
+        rows.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
+        const latest = rows.slice(0, 10);
+
+        const withTitles = await Promise.all(latest.map(async s => {
+          try {
+            const pSnap = await get(dbRef(db, `problems/${s.problemId}`));
+            const p = pSnap.val() || {};
+            return { ...s, _title: p.title || "Problem", _difficulty: p.difficulty || "" };
+          } catch { return { ...s, _title: "Problem", _difficulty: "" }; }
+        }));
+
+        activityEl.innerHTML = withTitles.map(s => {
+          const verdict = (s.verdict || "FAIL").toUpperCase();
+          const when = s.createdAt ? new Date(s.createdAt).toLocaleString() : "-";
+          const diff = s._difficulty ? `<span class="pill" style="margin-left:6px">${escapeHtml(String(s._difficulty))}</span>` : "";
+          return `
+            <li>
+              <div class="break">
+                <div class="row" style="gap:8px;flex-wrap:wrap">
+                  <strong>${escapeHtml(s._title)}</strong>
+                  ${diff}
+                  <span class="pill ${verdict === "PASS" ? "pass":"fail"}">${verdict}</span>
+                  ${typeof s.score === "number" ? `<span class="small muted">• Score ${s.score}</span>` : ""}
+                </div>
+                <div class="time">${when}</div>
+              </div>
+              <div><a class="btn small" href="problem.html?pid=${encodeURIComponent(s.problemId)}">Open</a></div>
+            </li>
+          `;
+        }).join("");
+      }, (err)=> activityEl.innerHTML = `<li class="muted">Error loading activity: ${err.message}</li>`);
+    }
+
+    async function saveEdit(){
+      try {
+        const displayName = editName.value.trim() || (currentProfile?.username || "User");
+        const bio = editBio.value.trim();
+        const primaryLang = editLang.value;
+        const difficultyPref = editDiff.value;
+
+        await update(dbRef(db, `users/${auth.currentUser.uid}`), {
+          displayName, bio, primaryLang, difficultyPref, updatedAt: Date.now()
+        });
+        try { await updateProfile(auth.currentUser, { displayName }); } catch {}
+
+        const uSnap = await get(dbRef(db, `users/${auth.currentUser.uid}`));
+        const u = uSnap.val() || currentProfile;
+        currentProfile = u;
+        renderHeader(u);
+        toast("Saved ✅");
+        closeModal();
+      } catch (e) {
+        editMsg.textContent = "Save failed: " + (e?.message || e);
+      }
+    }
+  </script>
+</body>
+</html>

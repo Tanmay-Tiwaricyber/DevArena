@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevArena — Dashboard</title>
+  <meta name="color-scheme" content="dark" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f162e; --card:#111a33; --text:#e6f0ff; --muted:#8ea1c7;
+      --primary:#0ea5e9; --accent:#7c3aed; --border:#1d2b53; --success:#10b981; --danger:#ef4444;
+      --glow:0 0 28px rgba(14,165,233,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+    a{color:#cfe3ff;text-decoration:none}
+    .nav{
+      display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+      border-bottom:1px solid var(--border);background:rgba(10,15,30,.6);backdrop-filter:blur(6px)
+    }
+    .brand{font-weight:700;letter-spacing:.4px;color:var(--primary);text-shadow:var(--glow)}
+    .nav-links{display:flex;gap:12px;align-items:center}
+    .nav-links a{padding:6px 10px;border:1px solid transparent;border-radius:8px;color:#cfe3ff}
+    .nav-links a:hover{border-color:#223056;background:#0d1632}
+    .user-chip{display:flex;gap:8px;align-items:center;background:#0e152b;border:1px solid #223056;padding:6px 10px;border-radius:999px}
+    .avatar{width:26px;height:26px;border-radius:999px;object-fit:cover;background:#0c1430}
+    .container{max-width:1200px;margin:18px auto;padding:0 16px}
+    .greet{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}
+    .title{margin:0;font-size: clamp(22px, 3.6vw, 32px)}
+    .muted{color:var(--muted)}
+    .grid-2{display:grid;grid-template-columns: 1.6fr .9fr;gap:16px}
+    @media(max-width: 980px){ .grid-2{grid-template-columns:1fr} }
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .stats{display:grid;grid-template-columns: repeat(4, 1fr);gap:10px;margin-bottom:16px}
+    @media(max-width: 900px){ .stats{grid-template-columns: repeat(2, 1fr)} }
+    .stat{background:#0e152b;border:1px solid #223056;border-radius:12px;padding:12px}
+    .stat .label{font-size:12px;color:var(--muted)}
+    .stat .value{font-size:22px;margin-top:6px}
+    .list{list-style:none;margin:0;padding:0}
+    .list li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #1b284f}
+    .badge{border:1px solid #2a3869;border-radius:999px;padding:4px 8px;background:linear-gradient(90deg, rgba(14,165,233,.08), rgba(124,58,237,.08));font-size:12px}
+    .btn{cursor:pointer;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:8px 12px}
+    .btn-primary{background:linear-gradient(90deg, var(--primary), var(--accent));border:0;box-shadow:var(--glow)}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .btn-mini{padding:6px 8px;border-radius:8px}
+    .row{display:flex;gap:10px;align-items:center}
+    .between{justify-content:space-between}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:4px 8px;border:1px solid #2a3869;background:#0d142c}
+    .pill.easy{border-color: rgba(34,197,94,.5); color:#bbf7d0}
+    .pill.medium{border-color: rgba(234,179,8,.5); color:#fde68a}
+    .pill.hard{border-color: rgba(239,68,68,.5); color:#fecaca}
+    .skel{position:relative;overflow:hidden;background:#0e1428;border-radius:8px}
+    .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, transparent, rgba(255,255,255,.05), transparent);animation:sh 1.2s infinite}
+    @keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+    .shortcuts{display:grid;grid-template-columns: repeat(3, 1fr); gap:12px; margin-top:8px}
+    @media(max-width: 700px){ .shortcuts{grid-template-columns:1fr} }
+    .shortcut{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:1px solid #223056;background:#0e152b;border-radius:12px}
+    .empty{color:var(--muted);text-align:center;padding:10px 0}
+    .time{color:#9fb6ff;font-size:12px}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">DevArena</div>
+    <div class="nav-links">
+      <a href="problems.html">Problems</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a id="nav-profile" href="profile.html">Profile</a>
+    </div>
+    <div class="row">
+      <div id="user-chip" class="user-chip" style="display:none">
+        <img id="user-avatar" class="avatar" alt="avatar" />
+        <span id="user-name"></span>
+      </div>
+      <button id="btn-logout" class="btn btn-ghost">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="greet">
+      <h1 class="title">Welcome back, <span id="greet-name">Coder</span> 👋</h1>
+      <div class="row">
+        <select id="filter-diff" class="btn" style="min-width:130px">
+          <option value="all">All difficulties</option>
+          <option value="easy">easy</option>
+          <option value="medium" selected>medium</option>
+          <option value="hard">hard</option>
+        </select>
+        <input id="search" class="btn" placeholder="Search title/tag" style="min-width:200px" />
+        <button id="btn-refresh" class="btn">Refresh</button>
+      </div>
+    </div>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="label">Points</div>
+        <div id="stat-xp" class="value skel" style="height:28px;width:80px"></div>
+      </div>
+      <div class="stat">
+        <div class="label">Rank</div>
+        <div id="stat-rank" class="value skel" style="height:28px;width:120px"></div>
+      </div>
+      <div class="stat">
+        <div class="label">Streak</div>
+        <div id="stat-streak" class="value skel" style="height:28px;width:90px"></div>
+      </div>
+      <div class="stat">
+        <div class="label">Badges</div>
+        <div id="stat-badges" class="value skel" style="height:28px;width:70px"></div>
+      </div>
+    </section>
+
+    <div class="shortcuts">
+      <a class="shortcut" href="problems.html">🚀 Go to Problems</a>
+      <a class="shortcut" href="leaderboard.html">🏆 View Leaderboard</a>
+      <a class="shortcut" href="profile.html">👤 Your Profile</a>
+    </div>
+
+    <div class="grid-2" style="margin-top:16px">
+      <!-- Left column: Latest Problems from Admin Panel -->
+      <section class="card">
+        <div class="row between">
+          <h2 style="margin:0">Latest Problems</h2>
+          <span class="badge">From Admin</span>
+        </div>
+        <ul id="problems" class="list" style="margin-top:6px">
+          <li class="empty">Loading problems…</li>
+        </ul>
+      </section>
+
+      <!-- Right column: Ongoing Contests -->
+      <section class="card">
+        <div class="row between">
+          <h2 style="margin:0">Ongoing Contests</h2>
+          <a href="contests.html" class="btn-mini">View all</a>
+        </div>
+        <ul id="contests" class="list" style="margin-top:6px">
+          <li class="empty">Loading…</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px">
+      <div class="row between">
+        <h2 style="margin:0">Latest Solved</h2>
+        <a href="submissions.html" class="btn-mini">See submissions</a>
+      </div>
+      <ul id="recent-solved" class="list" style="margin-top:6px">
+        <li class="empty">Loading…</li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import { getDatabase, ref as dbRef, onValue, get, query, orderByChild, limitToLast, equalTo } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // Firebase config — using your project values
+    const firebaseConfig = {
+      apiKey: "AIzaSyAlqKlTdqMSyoMI_G9NyfLTz4ho2fxdj3s",
+      authDomain: "sp-todo-app.firebaseapp.com",
+      databaseURL: "https://sp-todo-app-default-rtdb.firebaseio.com",
+      projectId: "sp-todo-app",
+      storageBucket: "sp-todo-app.appspot.com",
+      appId: "1:85243071203:web:3d2ebbbd35fa2599a893d6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+
+    const greetName = $("greet-name");
+    const userChip = $("user-chip");
+    const userName = $("user-name");
+    const userAvatar = $("user-avatar");
+
+    const statXP = $("stat-xp");
+    const statRank = $("stat-rank");
+    const statStreak = $("stat-streak");
+    const statBadges = $("stat-badges");
+
+    const problemsEl = $("problems");
+    const contestsEl = $("contests");
+    const recentEl = $("recent-solved");
+
+    const filterDiff = $("filter-diff");
+    const searchInput = $("search");
+    $("btn-refresh").addEventListener("click", () => loadProblems(true));
+    $("btn-logout").addEventListener("click", async () => { await signOut(auth); window.location.href = "index.html"; });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+
+      try {
+        const uSnap = await get(dbRef(db, `users/${user.uid}`));
+        const profile = uSnap.val();
+        if (!profile?.username) { window.location.href = "onboarding.html"; return; }
+
+        greetName.textContent = profile.displayName || profile.username || (user.email ? user.email.split("@")[0] : "Coder");
+        userName.textContent = profile.displayName || "You";
+        // Default PFP if not set
+        userAvatar.src = profile.photoURL ? profile.photoURL : defaultAvatar(profile.displayName || profile.username || "User");
+        userChip.style.display = "flex";
+      } catch (e) {
+        console.warn("Profile check failed:", e);
+      }
+
+      // Live stats
+      onValue(dbRef(db, `users/${user.uid}`), (snap) => {
+        const u = snap.val() || {};
+        statXP.textContent = `${u.xp || 0}`; statXP.classList.remove("skel");
+        statRank.textContent = u.rank || "Newbie"; statRank.classList.remove("skel");
+        statStreak.textContent = `${u.stats?.streak || 0} 🔥`; statStreak.classList.remove("skel");
+        const badges = u.badges ? Object.keys(u.badges).filter(k => u.badges[k]).length : 0;
+        statBadges.textContent = `${badges}`; statBadges.classList.remove("skel");
+      });
+
+      // Load content
+      wireProblemFilters();
+      loadProblems();
+      loadContests();
+      loadRecentSolved(user.uid);
+    });
+
+    function wireProblemFilters() {
+      let t;
+      filterDiff.addEventListener("change", () => { clearTimeout(t); t = setTimeout(loadProblems, 50); });
+      searchInput.addEventListener("input", () => { clearTimeout(t); t = setTimeout(loadProblems, 200); });
+    }
+
+    function defaultAvatar(nameOrHandle = "User") {
+      const init = initialsFrom(nameOrHandle);
+      const svg = `
+        <svg xmlns='http://www.w3.org/2000/svg' width='26' height='26'>
+          <rect width='100%' height='100%' rx='13' fill='#0e152b'/>
+          <text x='50%' y='55%' text-anchor='middle' dominant-baseline='middle'
+                fill='#9fb6ff' font-family='JetBrains Mono, monospace' font-size='12' font-weight='700'>${init}</text>
+        </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+    function initialsFrom(name) {
+      const n = (name || "U").trim();
+      const parts = n.split(/\s+/);
+      const a = parts[0]?.[0] || "U";
+      const b = parts[1]?.[0] || "";
+      return (a + b).toUpperCase();
+    }
+
+    // ===== Latest Problems from Admin Panel =====
+    let lastProblems = [];
+    async function loadProblems(force = false) {
+      problemsEl.innerHTML = `<li class="empty">Loading problems…</li>`;
+      try {
+        // Pull latest 50 problems; admin CMS sets createdAt and optional generatedBy
+        const snap = await get(query(dbRef(db, "problems"), orderByChild("createdAt"), limitToLast(50)));
+        const rows = [];
+        if (snap.exists()) snap.forEach(ch => rows.push({ id: ch.key, ...ch.val() }));
+        // newest first
+        rows.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        // optional: only show admin-uploaded/manual ones (keep both if not present)
+        // rows = rows.filter(p => p.generatedBy !== 'ai');
+
+        // optional: respect published flag if admin uses it
+        // rows = rows.filter(p => p.published !== false);
+
+        // apply filters
+        const diff = filterDiff.value;
+        const q = (searchInput.value || "").trim().toLowerCase();
+        let filtered = rows.filter(p => {
+          const d = String(p.difficulty || "medium").toLowerCase();
+          if (diff !== "all" && d !== diff) return false;
+          if (!q) return true;
+          const inTitle = String(p.title || "").toLowerCase().includes(q);
+          const inTags = (Array.isArray(p.tags) ? p.tags : []).some(t => String(t).toLowerCase().includes(q));
+          return inTitle || inTags;
+        });
+
+        lastProblems = filtered;
+        if (!filtered.length) {
+          problemsEl.innerHTML = `<li class="empty">No problems found.</li>`;
+          return;
+        }
+        problemsEl.innerHTML = filtered.slice(0, 20).map(renderProblemRow).join("");
+      } catch (e) {
+        problemsEl.innerHTML = `<li class="empty">Error loading problems: ${e.message}</li>`;
+      }
+    }
+
+    function renderProblemRow(p) {
+      const d = (p.difficulty || "medium").toLowerCase();
+      const pts = pointsFor(d);
+      const tags = (Array.isArray(p.tags) ? p.tags : []).slice(0,4);
+      const when = p.createdAt ? new Date(p.createdAt).toLocaleString() : "";
+      return `
+        <li>
+          <div style="flex:1;min-width:0">
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.title || "Problem")}</strong>
+              <span class="pill ${d}">${d}</span>
+              <span class="badge">💠 ${pts} pts</span>
+            </div>
+            <div class="chips" style="margin-top:6px">${tags.map(t => `<span class="badge">${escapeHtml(String(t))}</span>`).join(" ")}</div>
+            <div class="muted" style="font-size:12px;margin-top:4px">${when}</div>
+          </div>
+          <div><a class="btn btn-mini" href="practice.html?pid=${encodeURIComponent(p.problemId || p.id)}">Solve</a></div>
+        </li>
+      `;
+    }
+
+    function pointsFor(d) { return d === "hard" ? 40 : d === "medium" ? 20 : 10; }
+    function escapeHtml(s) {
+      return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    // ===== Ongoing Contests =====
+    function loadContests() {
+      const qy = query(dbRef(db, "contests"), orderByChild("status"), equalTo("ongoing"), limitToLast(5));
+      onValue(qy, (snap) => {
+        if (!snap.exists()) { contestsEl.innerHTML = `<li class="empty">No live contests. Check back soon.</li>`; return; }
+        const items = [];
+        snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+        items.sort((a,b)=> (b.startAt||0)-(a.startAt||0));
+        contestsEl.innerHTML = items.map(c => `
+          <li>
+            <div>
+              <div><strong>${escapeHtml(c.title || "Contest")}</strong></div>
+              <div class="muted">${escapeHtml(c.description || "")}</div>
+              <div class="time">${formatTimeRange(c.startAt, c.endAt)}</div>
+            </div>
+            <div><a class="btn btn-mini" href="contest.html?cid=${encodeURIComponent(c.id)}">Join</a></div>
+          </li>
+        `).join("");
+      }, (err) => {
+        contestsEl.innerHTML = `<li class="empty">Error loading contests: ${err.message}</li>`;
+      });
+    }
+
+    // ===== Latest Solved =====
+    async function loadRecentSolved(uid) {
+      const qy = query(dbRef(db, `submissions/${uid}`), orderByChild("createdAt"), limitToLast(25));
+      onValue(qy, async (snap) => {
+        if (!snap.exists()) { recentEl.innerHTML = `<li class="empty">No submissions yet.</li>`; return; }
+        const subs = [];
+        snap.forEach(ch => subs.push({ id: ch.key, ...ch.val() }));
+        const pass = subs.filter(s => s.verdict === "PASS").sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+        if (!pass.length) { recentEl.innerHTML = `<li class="empty">Solve a problem to see it here.</li>`; return; }
+
+        const seen = new Set();
+        const last = [];
+        for (const s of pass) { if (seen.has(s.problemId)) continue; seen.add(s.problemId); last.push(s); if (last.length >= 5) break; }
+
+        const rows = await Promise.all(last.map(async s => {
+          try {
+            const pSnap = await get(dbRef(db, `problems/${s.problemId}`));
+            const p = pSnap.val() || {};
+            return { title: p.title || "Problem", difficulty: p.difficulty || "", when: s.createdAt || 0, pid: s.problemId };
+          } catch {
+            return { title: "Problem", difficulty: "", when: s.createdAt || 0, pid: s.problemId };
+          }
+        }));
+        recentEl.innerHTML = rows.map(r => `
+          <li>
+            <div>
+              <div><strong>${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(String(r.difficulty))}</span></div>
+              <div class="time">${timeAgo(r.when)}</div>
+            </div>
+            <div><a class="btn btn-mini" href="practice.html?pid=${encodeURIComponent(r.pid)}">Open</a></div>
+          </li>
+        `).join("");
+      }, (err) => {
+        recentEl.innerHTML = `<li class="empty">Error loading recent solved: ${err.message}</li>`;
+      });
+    }
+
+    // ===== Helpers =====
+    function timeAgo(ts) {
+      if (!ts) return "";
+      const s = Math.floor((Date.now() - ts) / 1000);
+      if (s < 60) return `${s}s ago`;
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m}m ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ago`;
+      const d = Math.floor(h / 24);
+      return `${d}d ago`;
+    }
+    function formatTimeRange(startAt, endAt) {
+      if (!startAt) return "";
+      const s = new Date(startAt).toLocaleString();
+      const e = endAt ? new Date(endAt).toLocaleString() : "ongoing";
+      return `${s} → ${e}`;
+    }
+  </script>
+</body>
+</html>
